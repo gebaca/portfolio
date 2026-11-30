@@ -16,7 +16,7 @@ export const VERTICAL_OVERLAP_PX = 6;
 
 // Sombra dura, como en el póster. Con el contenedor espejado de la izquierda,
 // las dos sombras caen hacia el centro.
-export const HOUSE_SHADOW = 'drop-shadow(-4px 5px 1px rgba(1, 5, 78, 0.38))';
+export const HOUSE_SHADOW = 'drop-shadow(-3px 7px 1px rgba(1, 5, 78, 0.38))';
 
 export function getViewportFactor(viewportWidth: number): number {
   return Math.min(1.15, Math.max(0.7, viewportWidth / 1440));

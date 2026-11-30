@@ -23,6 +23,15 @@ interface StripOptions {
 
 const PULSE_BOOST = 1.5;
 
+// Velocidad de scroll (px por frame a 60 fps) a partir de la cual la ola del
+// puntero empieza a retirarse, y a partir de la cual desaparece del todo.
+const CALM_SPEED_START = 10;
+const CALM_SPEED_END = 40;
+
+// ¿Puede el navegador animar por scroll en el hilo del compositor?
+const supportsScrollTimeline = () =>
+  typeof CSS !== 'undefined' && CSS.supports('animation-timeline: scroll()');
+
 function sameBand(a: HoverBand | null, b: HoverBand | null): boolean {
   if (a === b) return true;
   if (!a || !b) return false;
@@ -73,11 +82,16 @@ export function useParallaxStrip(
           );
           if (!elements.length) return;
 
+          const nativeParallax = supportsScrollTimeline();
+
           const extraXs = elements.map((_, i) =>
             Math.round((pieces[i]?.shiftX ?? 0) * factor)
           );
 
-          const setColumnY = gsap.quickSetter(column, 'y', 'px');
+          // Solo se escribe la y desde JS si el navegador no puede hacerlo por CSS
+          const setColumnY = nativeParallax
+            ? null
+            : gsap.quickSetter(column, 'y', 'px');
           const quickXs = elements.map((el, i) =>
             gsap.quickTo(el, 'x', {
               duration: duration + (i % 6) * 0.03,
@@ -99,9 +113,46 @@ export function useParallaxStrip(
           let lastTargetKey: string | null = null;
           let lastBand: HoverBand | null = null;
           let lastPulse = NaN;
+          let lastCalm = NaN;
+
+          let prevScroll = window.scrollY;
+          let calm = 1; // 1 = la ola actúa con normalidad, 0 = retirada por scroll rápido
+
+          // Centros de las piezas respecto a la columna: se miden una sola vez
+          // (y al cambiar el tamaño). offsetTop no depende de transforms ni del scroll.
+          let centers: number[] = [];
+          let heights: number[] = [];
+
+          const measure = () => {
+            centers = elements.map((el) => el.offsetTop + el.offsetHeight / 2);
+            heights = elements.map((el) => el.offsetHeight);
+
+            if (nativeParallax) {
+              const maxScroll = Math.max(
+                0,
+                document.documentElement.scrollHeight - window.innerHeight
+              );
+              column.style.setProperty(
+                '--parallax-distance',
+                `${-maxScroll * parallaxFactor}px`
+              );
+            }
+            lastScroll = NaN; // fuerza un render
+          };
+
+          if (nativeParallax) column.classList.add('house-parallax');
+          measure();
+
+          const resizeObserver = new ResizeObserver(measure);
+          resizeObserver.observe(column);
+          resizeObserver.observe(document.body);
+          window.addEventListener('resize', measure, { passive: true });
 
           const render = () => {
             const scrollY = window.scrollY;
+            const frames = gsap.ticker.deltaRatio(); // 1 = un frame a 60 fps
+
+            // 1. Lecturas primero: la banda del objetivo activo
             const target = isFull ? activeTarget : getActiveNavTarget();
             const targetKey = target ? target.key : null;
             const rect = target ? target.getViewportRect() : null;
@@ -115,12 +166,31 @@ export function useParallaxStrip(
                 ? (hoverBand.top + hoverBand.bottom) / 2
                 : Number.POSITIVE_INFINITY;
 
+            // 2. Calma: con scroll rápido, la ola del puntero se retira.
+            // La navegación no la usa, porque su banda no depende del scroll.
+            const speed = Math.abs(scrollY - prevScroll) / frames;
+            prevScroll = scrollY;
+            const calmTarget = isFull
+              ? 1 -
+                gsap.utils.clamp(
+                  0,
+                  1,
+                  (speed - CALM_SPEED_START) /
+                    (CALM_SPEED_END - CALM_SPEED_START)
+                )
+              : 1;
+            // Se retira rápido y vuelve despacio
+            const k = calmTarget < calm ? 0.35 : 0.06;
+            calm += (calmTarget - calm) * (1 - Math.pow(1 - k, frames));
+            if (Math.abs(calm - calmTarget) < 0.002) calm = calmTarget;
+
             if (
               scrollY === lastScroll &&
               effectivePointerY === lastPointer &&
               targetKey === lastTargetKey &&
               sameBand(hoverBand, lastBand) &&
-              pulse.amount === lastPulse
+              pulse.amount === lastPulse &&
+              calm === lastCalm
             ) {
               return;
             }
@@ -130,17 +200,27 @@ export function useParallaxStrip(
             lastTargetKey = targetKey;
             lastBand = hoverBand;
             lastPulse = pulse.amount;
+            lastCalm = calm;
 
-            setColumnY(-Math.round(scrollY * parallaxFactor));
+            // 3. Escrituras
+            const columnY = -scrollY * parallaxFactor;
+            if (setColumnY) setColumnY(Math.round(columnY));
 
             for (let i = 0; i < elements.length; i++) {
-              const pieceRect = elements[i].getBoundingClientRect();
-              const pieceCenterY = pieceRect.top + pieceRect.height / 2;
+              // Sin getBoundingClientRect: base medida + desplazamiento del parallax
+              const pieceCenterY = centers[i] + columnY;
 
-              let shift =
-                getShift(effectivePointerY, pieceCenterY, hoverBand) *
-                  shiftScale +
-                extraXs[i];
+              const band: HoverBand | null =
+                !isFull && hoverBand
+                  ? {
+                      top: hoverBand.top - heights[i] / 2,
+                      bottom: hoverBand.bottom + heights[i] / 2,
+                    }
+                  : hoverBand;
+
+              const wave =
+                getShift(effectivePointerY, pieceCenterY, band) * shiftScale;
+              let shift = (isFull ? wave * calm : wave) + extraXs[i];
 
               if (pulse.amount > 0) {
                 shift +=
@@ -183,7 +263,8 @@ export function useParallaxStrip(
             pointerY = Number.POSITIVE_INFINITY;
           };
 
-          gsap.ticker.add(render);
+          // prioritize: nuestro render lee antes de que los tweens de GSAP escriban
+          gsap.ticker.add(render, false, true);
           if (isFull) {
             window.addEventListener('pointermove', onPointerMove, {
               passive: true,
@@ -196,11 +277,15 @@ export function useParallaxStrip(
             unsubscribePulse();
             pulseTimeline?.kill();
             gsap.ticker.remove(render);
+            resizeObserver.disconnect();
+            window.removeEventListener('resize', measure);
             window.removeEventListener('pointermove', onPointerMove);
             document.documentElement.removeEventListener(
               'pointerleave',
               onLeave
             );
+            column.classList.remove('house-parallax');
+            column.style.removeProperty('--parallax-distance');
           };
         }
       );
