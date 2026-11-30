@@ -18,13 +18,13 @@ interface HouseStripProps {
   shiftScale?: number;
 }
 
-const FADE_MIN_WIDTH = 640;
-const FADE_MAX_WIDTH = 1280;
+const FADE_MIN_WIDTH = 1250;
+const FADE_MAX_WIDTH = 1700;
 
 function getViewportOpacity(viewportWidth: number): number {
   const raw =
     (viewportWidth - FADE_MIN_WIDTH) / (FADE_MAX_WIDTH - FADE_MIN_WIDTH);
-  return Math.min(1, Math.max(0, Number(raw.toFixed(3))));
+  return Math.min(1, Math.max(0.03, Number(raw.toFixed(3))));
 }
 
 export default function HouseStrip({
