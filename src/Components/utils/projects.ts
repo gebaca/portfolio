@@ -50,7 +50,7 @@ export const showcaseProjects: ShowcaseProject[] = [
       'Threaded prototype: a permission change communicated through motion and visual cues',
     link: {
       kind: 'paper',
-      href: 'https://www.youtube.com/watch?v=P027oGJy2n4&list=RDyzCHcqkPbcE&index=13',
+      href: 'https://animation-as-comunication.vercel.app/',
     },
   },
   {
