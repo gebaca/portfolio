@@ -1,0 +1,105 @@
+[
+  {
+    "antipattern": "straggler",
+    "name": "Straggler",
+    "description": "The last line of this paragraph holds one word, which leaves a hole under the block. Set text-wrap: pretty on body copy (Chrome, Safari) to pull a word down beside it. Where a browser ignores it, edit the last sentence or bind the last two words with a no-break space. Keep it if the break is intended.",
+    "severity": "advisory",
+    "category": "quality",
+    "file": "https://www.gerardbataller.com",
+    "line": 0,
+    "snippet": "\"Threaded.\" alone on the last of 2 lines (12% of the measure)",
+    "advisory": true,
+    "selector": "p.pointer-events-none.relative"
+  },
+  {
+    "antipattern": "straggler",
+    "name": "Straggler",
+    "description": "The last line of this paragraph holds one word, which leaves a hole under the block. Set text-wrap: pretty on body copy (Chrome, Safari) to pull a word down beside it. Where a browser ignores it, edit the last sentence or bind the last two words with a no-break space. Keep it if the break is intended.",
+    "severity": "advisory",
+    "category": "quality",
+    "file": "https://www.gerardbataller.com",
+    "line": 0,
+    "snippet": "\"experiences.\" alone on the last of 3 lines (22% of the measure)",
+    "advisory": true,
+    "selector": "article.group.relative:nth-of-type(1) > div > ul.relative.z-10 > li.text-text\\/80:nth-of-type(2)"
+  },
+  {
+    "antipattern": "straggler",
+    "name": "Straggler",
+    "description": "The last line of this paragraph holds one word, which leaves a hole under the block. Set text-wrap: pretty on body copy (Chrome, Safari) to pull a word down beside it. Where a browser ignores it, edit the last sentence or bind the last two words with a no-break space. Keep it if the break is intended.",
+    "severity": "advisory",
+    "category": "quality",
+    "file": "https://www.gerardbataller.com",
+    "line": 0,
+    "snippet": "\"children.\" alone on the last of 3 lines (17% of the measure)",
+    "advisory": true,
+    "selector": "article.group.relative:nth-of-type(2) > div > ul.relative.z-10 > li.text-text\\/80:nth-of-type(1)"
+  },
+  {
+    "antipattern": "straggler",
+    "name": "Straggler",
+    "description": "The last line of this paragraph holds one word, which leaves a hole under the block. Set text-wrap: pretty on body copy (Chrome, Safari) to pull a word down beside it. Where a browser ignores it, edit the last sentence or bind the last two words with a no-break space. Keep it if the break is intended.",
+    "severity": "advisory",
+    "category": "quality",
+    "file": "https://www.gerardbataller.com",
+    "line": 0,
+    "snippet": "\"developers.\" alone on the last of 5 lines (15% of the measure)",
+    "advisory": true,
+    "selector": "p:nth-of-type(3)"
+  },
+  {
+    "antipattern": "overused-font",
+    "name": "Overused font",
+    "description": "Inter, Roboto, Fraunces, Geist, Plus Jakarta Sans, and Space Grotesk are used on so many sites they no longer feel distinctive. Each new wave of AI-generated UIs converges on the same handful of faces. Choose a face that gives your interface personality.",
+    "severity": "warning",
+    "category": "slop",
+    "file": "https://www.gerardbataller.com",
+    "line": 0,
+    "snippet": "Primary font: plus jakarta sans (90% of text)",
+    "selector": "body"
+  },
+  {
+    "antipattern": "cream-palette",
+    "name": "Cream / beige palette",
+    "description": "A warm cream or beige page background has become the default \"tasteful\" AI surface, reached for by reflex. Choose a background that comes from a deliberate palette, not the safe warm off-white.",
+    "severity": "warning",
+    "category": "slop",
+    "file": "https://www.gerardbataller.com",
+    "line": 0,
+    "snippet": "cream/beige page background rgb(254, 244, 222)",
+    "selector": "body"
+  },
+  {
+    "antipattern": "hover-layout-shift",
+    "name": "Layout shifts on hover or focus",
+    "description": "Hovering or focusing a control moves the things around it: a border, padding, margin or bolder text appears in the state without room reserved at rest, so neighbors jump as the pointer passes. Keep every state the same size as rest; change color, shadow, outline or transform instead. URL scans only.",
+    "severity": "warning",
+    "category": "quality",
+    "file": "https://www.gerardbataller.com",
+    "line": 0,
+    "snippet": "Hovering or focusing \"WORKS\" resizes it by 32px. Keep its size the same in every state; change transform, color or shadow instead.",
+    "selector": "li:nth-of-type(1) > button.group.flex"
+  },
+  {
+    "antipattern": "hover-layout-shift",
+    "name": "Layout shifts on hover or focus",
+    "description": "Hovering or focusing a control moves the things around it: a border, padding, margin or bolder text appears in the state without room reserved at rest, so neighbors jump as the pointer passes. Keep every state the same size as rest; change color, shadow, outline or transform instead. URL scans only.",
+    "severity": "warning",
+    "category": "quality",
+    "file": "https://www.gerardbataller.com",
+    "line": 0,
+    "snippet": "Hovering or focusing \"EXPERIENCE\" resizes it by 32px. Keep its size the same in every state; change transform, color or shadow instead.",
+    "selector": "li:nth-of-type(2) > button.group.flex"
+  },
+  {
+    "antipattern": "hover-layout-shift",
+    "name": "Layout shifts on hover or focus",
+    "description": "Hovering or focusing a control moves the things around it: a border, padding, margin or bolder text appears in the state without room reserved at rest, so neighbors jump as the pointer passes. Keep every state the same size as rest; change color, shadow, outline or transform instead. URL scans only.",
+    "severity": "warning",
+    "category": "quality",
+    "file": "https://www.gerardbataller.com",
+    "line": 0,
+    "snippet": "Hovering or focusing \"ABOUT\" resizes it by 32px. Keep its size the same in every state; change transform, color or shadow instead.",
+    "selector": "li:nth-of-type(3) > button.group.flex"
+  }
+]
