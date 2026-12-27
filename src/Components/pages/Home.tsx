@@ -17,34 +17,14 @@ export default function Home() {
 
       // Solo anima si el usuario no ha pedido reducir el movimiento
       mm.add('(prefers-reduced-motion: no-preference)', () => {
-        const tl = gsap.timeline({ defaults: { ease: 'power3.out' } });
-
-        tl.from('[data-intro="title"]', { autoAlpha: 0, y: 30, duration: 0.9 })
-          .from(
-            '[data-intro="subtitle"]',
-            { autoAlpha: 0, y: 20, duration: 0.7 },
-            '-=0.55'
-          )
-          .from(
-            '[data-intro="text"]',
-            { autoAlpha: 0, y: 20, duration: 0.7 },
-            '-=0.5'
-          )
-          .from(
-            '[data-intro="nav"]',
-            { autoAlpha: 0, x: -24, duration: 0.7 },
-            '-=0.4'
-          )
-          .from(
-            '[data-intro="social"]',
-            { autoAlpha: 0, y: 12, duration: 0.6 },
-            '-=0.5'
-          )
-          .from(
-            '[data-intro="section"]',
-            { autoAlpha: 0, y: -28, duration: 0.7, stagger: 0.15 },
-            '-=0.8'
-          );
+        // Entrada corta: todo visible en menos de 0,6 s
+        gsap.from('[data-intro]', {
+          autoAlpha: 0,
+          y: 12,
+          duration: 0.35,
+          stagger: 0.035,
+          ease: 'power3.out',
+        });
       });
     },
     { scope: root } // limita los selectores a este componente
@@ -55,20 +35,26 @@ export default function Home() {
       ref={root}
       className='mx-auto min-h-screen max-w-7xl px-6 py-12 font-sans md:px-12 md:py-16 lg:py-0'
     >
+      <a
+        href='#works'
+        className='sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded focus:bg-bg focus:px-4 focus:py-2 focus:outline-2 focus:outline-highlight'
+      >
+        Skip to projects
+      </a>
       <div className='lg:flex lg:justify-between lg:gap-4'>
         {/* Columna izquierda fija */}
         <header className='lg:sticky lg:top-0 lg:flex lg:max-h-screen lg:w-[48%] lg:flex-col lg:justify-between lg:py-24'>
           <div>
             <h1 data-intro='title'>Gerard Bataller Canet</h1>
             <h2 data-intro='subtitle' className='mt-3'>
-              Frontend Developer
+              Frontend Developer with UX/UI design experience
             </h2>
             <p data-intro='text' className='mt-4 max-w-xs'>
-              I bring design and programming together to shape how digital
-              products look, behave, and work.
+              I design and build interfaces that make complex software easy to
+              understand. Looking for a frontend role, available now.
             </p>
 
-            <div data-intro='nav' className='hidden lg:block'>
+            <div data-intro='nav'>
               <NavList />
             </div>
           </div>

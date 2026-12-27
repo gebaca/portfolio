@@ -14,17 +14,10 @@ const experiences: ExperienceItem[] = [
     period: 'Jan — Apr 2026',
     href: '/docs/mutua.pdf',
     description: [
-      'Contributed to the development of a web application designed to streamline asset management operations for clients and the company.',
-      'Worked on frontend interface design and implementation, translating operational needs into functional user experiences.',
-      'Collaborated with the technology team to integrate the application into existing corporate workflows.',
-      'Adapted to corporate development processes and collaboration tools, including Jira and Confluence.',
+      'Designed and implemented frontend interfaces for a web application that streamlines asset management for clients and the company.',
+      'Worked with the technology team to integrate it into existing corporate workflows, using Jira and Confluence.',
     ],
-    technologies: [
-      'Frontend Development',
-      'UX/UI Design',
-      'Jira',
-      'Confluence',
-    ],
+    technologies: ['Frontend Development', 'UX/UI Design'],
   },
   {
     company: 'FICIV',
@@ -44,7 +37,7 @@ const experiences: ExperienceItem[] = [
       'Programmed user logic in Unity (C#) and adjusted the design based on real user feedback.',
       'Improved usability based on user feedback and coordinated implementation with a team of 10.',
     ],
-    technologies: ['Unity', 'C#', 'UX/UI Design', 'Team Collaboration'],
+    technologies: ['Unity', 'C#', 'UX/UI Design'],
   },
 ];
 
@@ -69,7 +62,7 @@ function ExternalArrowIcon() {
 export default function Experience() {
   return (
     <section id='experience' className='scroll-mt-24'>
-      <h2 className='mb-8 text-sm font-semibold uppercase tracking-widest text-muted lg:hidden'>
+      <h2 className='mb-8 text-sm font-semibold uppercase tracking-widest text-muted'>
         Experience
       </h2>
 
@@ -122,6 +115,11 @@ export default function Experience() {
                     </span>
                   )}
                 </h3>
+                {experience.href && (
+                  <p aria-hidden='true' className='mt-1 text-xs font-medium text-highlight'>
+                    Recommendation letter (PDF)
+                  </p>
+                )}
 
                 <ul className='relative z-10 mt-3 space-y-2 pointer-events-none'>
                   {experience.description.map((item, index) => (
@@ -150,10 +148,10 @@ export default function Experience() {
       <a
         href='/docs/CV_GerardBC.pdf'
         target='_blank'
-        aria-label='Download my CV (PDF)'
+        rel='noopener noreferrer'
         className='group mt-12 inline-flex items-baseline font-medium transition-colors hover:text-highlight focus-visible:text-highlight focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-highlight'
       >
-        Download CV
+        View CV (PDF)
         <ExternalArrowIcon />
       </a>
     </section>

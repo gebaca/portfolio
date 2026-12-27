@@ -1,27 +1,16 @@
 import type { RefObject } from 'react';
 import { useGSAP } from '@gsap/react';
 import gsap from 'gsap';
-import { getShift, PARALLAX, type HoverBand } from './motion';
-import {
-  getActiveFocusTarget,
-  subscribeFocusTarget,
-  type ActiveFocusTarget,
-} from './houseFocus';
-import { getActiveNavTarget, subscribePulse } from './houseNav';
+import { getShift, PARALLAX } from './motion';
 import type { HousePiece, StripSide } from './houses';
-
-export type StripVariant = 'full' | 'nav';
 
 interface StripOptions {
   side?: StripSide;
-  variant?: StripVariant;
   parallaxFactor?: number;
   shiftScale?: number;
   itemSelector?: string;
   duration?: number;
 }
-
-const PULSE_BOOST = 1.5;
 
 // Velocidad de scroll (px por frame a 60 fps) a partir de la cual la ola del
 // puntero empieza a retirarse, y a partir de la cual desaparece del todo.
@@ -32,12 +21,6 @@ const CALM_SPEED_END = 40;
 const supportsScrollTimeline = () =>
   typeof CSS !== 'undefined' && CSS.supports('animation-timeline: scroll()');
 
-function sameBand(a: HoverBand | null, b: HoverBand | null): boolean {
-  if (a === b) return true;
-  if (!a || !b) return false;
-  return a.top === b.top && a.bottom === b.bottom;
-}
-
 export function useParallaxStrip(
   containerRef: RefObject<HTMLDivElement | null>,
   columnRef: RefObject<HTMLDivElement | null>,
@@ -47,13 +30,11 @@ export function useParallaxStrip(
 ) {
   const {
     side = 'right',
-    variant = 'full',
     parallaxFactor = PARALLAX,
     shiftScale = side === 'left' ? 0.35 : 1,
     itemSelector = '[data-piece]',
     duration = 0.25,
   } = options;
-  const isFull = variant === 'full';
   const dirSign = side === 'left' ? -1 : 1;
   const count = pieces.length;
 
@@ -99,20 +80,10 @@ export function useParallaxStrip(
             })
           );
 
-          const pulse = { amount: 0 };
-          let pulseY = 0;
-          let pulseTimeline: gsap.core.Timeline | null = null;
-
           let pointerY = Number.POSITIVE_INFINITY;
-          let activeTarget: ActiveFocusTarget | null = isFull
-            ? getActiveFocusTarget()
-            : null;
 
           let lastScroll = NaN;
           let lastPointer = NaN;
-          let lastTargetKey: string | null = null;
-          let lastBand: HoverBand | null = null;
-          let lastPulse = NaN;
           let lastCalm = NaN;
 
           let prevScroll = window.scrollY;
@@ -121,11 +92,9 @@ export function useParallaxStrip(
           // Centros de las piezas respecto a la columna: se miden una sola vez
           // (y al cambiar el tamaño). offsetTop no depende de transforms ni del scroll.
           let centers: number[] = [];
-          let heights: number[] = [];
 
           const measure = () => {
             centers = elements.map((el) => el.offsetTop + el.offsetHeight / 2);
-            heights = elements.map((el) => el.offsetHeight);
 
             if (nativeParallax) {
               const maxScroll = Math.max(
@@ -152,33 +121,16 @@ export function useParallaxStrip(
             const scrollY = window.scrollY;
             const frames = gsap.ticker.deltaRatio(); // 1 = un frame a 60 fps
 
-            // 1. Lecturas primero: la banda del objetivo activo
-            const target = isFull ? activeTarget : getActiveNavTarget();
-            const targetKey = target ? target.key : null;
-            const rect = target ? target.getViewportRect() : null;
-            const hoverBand: HoverBand | null = rect
-              ? { top: rect.top, bottom: rect.bottom }
-              : null;
-
-            const effectivePointerY = isFull
-              ? pointerY
-              : hoverBand
-                ? (hoverBand.top + hoverBand.bottom) / 2
-                : Number.POSITIVE_INFINITY;
-
-            // 2. Calma: con scroll rápido, la ola del puntero se retira.
-            // La navegación no la usa, porque su banda no depende del scroll.
+            // Calma: con scroll rápido, la ola del puntero se retira.
             const speed = Math.abs(scrollY - prevScroll) / frames;
             prevScroll = scrollY;
-            const calmTarget = isFull
-              ? 1 -
-                gsap.utils.clamp(
-                  0,
-                  1,
-                  (speed - CALM_SPEED_START) /
-                    (CALM_SPEED_END - CALM_SPEED_START)
-                )
-              : 1;
+            const calmTarget =
+              1 -
+              gsap.utils.clamp(
+                0,
+                1,
+                (speed - CALM_SPEED_START) / (CALM_SPEED_END - CALM_SPEED_START)
+              );
             // Se retira rápido y vuelve despacio
             const k = calmTarget < calm ? 0.35 : 0.06;
             calm += (calmTarget - calm) * (1 - Math.pow(1 - k, frames));
@@ -186,23 +138,17 @@ export function useParallaxStrip(
 
             if (
               scrollY === lastScroll &&
-              effectivePointerY === lastPointer &&
-              targetKey === lastTargetKey &&
-              sameBand(hoverBand, lastBand) &&
-              pulse.amount === lastPulse &&
+              pointerY === lastPointer &&
               calm === lastCalm
             ) {
               return;
             }
 
             lastScroll = scrollY;
-            lastPointer = effectivePointerY;
-            lastTargetKey = targetKey;
-            lastBand = hoverBand;
-            lastPulse = pulse.amount;
+            lastPointer = pointerY;
             lastCalm = calm;
 
-            // 3. Escrituras
+            // Escrituras
             const columnY = -scrollY * parallaxFactor;
             if (setColumnY) setColumnY(Math.round(columnY));
 
@@ -210,51 +156,12 @@ export function useParallaxStrip(
               // Sin getBoundingClientRect: base medida + desplazamiento del parallax
               const pieceCenterY = centers[i] + columnY;
 
-              const band: HoverBand | null =
-                !isFull && hoverBand
-                  ? {
-                      top: hoverBand.top - heights[i] / 2,
-                      bottom: hoverBand.bottom + heights[i] / 2,
-                    }
-                  : hoverBand;
-
-              const wave =
-                getShift(effectivePointerY, pieceCenterY, band) * shiftScale;
-              let shift = (isFull ? wave * calm : wave) + extraXs[i];
-
-              if (pulse.amount > 0) {
-                shift +=
-                  getShift(pulseY, pieceCenterY, null) *
-                  shiftScale *
-                  PULSE_BOOST *
-                  pulse.amount;
-              }
+              const wave = getShift(pointerY, pieceCenterY) * shiftScale;
+              const shift = wave * calm + extraXs[i];
 
               quickXs[i](shift * dirSign);
             }
           };
-
-          const unsubscribeFocus = isFull
-            ? subscribeFocusTarget((target) => {
-                activeTarget = target;
-                lastTargetKey = null;
-              })
-            : () => {};
-
-          const unsubscribePulse = isFull
-            ? () => {}
-            : subscribePulse((y) => {
-                pulseY = y;
-                pulseTimeline?.kill();
-                pulseTimeline = gsap
-                  .timeline()
-                  .to(pulse, { amount: 1, duration: 0.18, ease: 'power2.out' })
-                  .to(pulse, {
-                    amount: 0,
-                    duration: 0.7,
-                    ease: 'power3.inOut',
-                  });
-              });
 
           const onPointerMove = (e: PointerEvent) => {
             pointerY = e.clientY;
@@ -265,17 +172,12 @@ export function useParallaxStrip(
 
           // prioritize: nuestro render lee antes de que los tweens de GSAP escriban
           gsap.ticker.add(render, false, true);
-          if (isFull) {
-            window.addEventListener('pointermove', onPointerMove, {
-              passive: true,
-            });
-            document.documentElement.addEventListener('pointerleave', onLeave);
-          }
+          window.addEventListener('pointermove', onPointerMove, {
+            passive: true,
+          });
+          document.documentElement.addEventListener('pointerleave', onLeave);
 
           return () => {
-            unsubscribeFocus();
-            unsubscribePulse();
-            pulseTimeline?.kill();
             gsap.ticker.remove(render);
             resizeObserver.disconnect();
             window.removeEventListener('resize', measure);
@@ -299,7 +201,6 @@ export function useParallaxStrip(
         pieces,
         factor,
         side,
-        variant,
         parallaxFactor,
         shiftScale,
         itemSelector,

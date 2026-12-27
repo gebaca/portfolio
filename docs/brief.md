@@ -35,3 +35,15 @@ Do not describe the role as "junior" on the site.
 
 - Which entries fill the rest of the archive's five places.
 - Whether Mutua Madrileña work can be shown or described in more detail.
+
+## First revision by me
+
+-hierarchie: no problems
+-Understanding:is Good
+-space:the separation between the houses and the text once the screen is 1400 w and below the houses have to loose Alpha because they -dont let you read text but i want to correct that so the houses can be seen
+-animations dont have a Good timing
+-the design of the hauses is not that Good
+-the parallax can be done better
+-the design doesnt adapt very Good to other screen sizes
+-dark mod and sound can be added
+-hover and click animations can be better

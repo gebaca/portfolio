@@ -1,5 +1,4 @@
-import { useState, type MouseEvent } from 'react';
-import { pulseHouses, setActiveNavTarget } from '../Houses/houseNav';
+import { useEffect, useState } from 'react';
 
 interface NavItem {
   label: string;
@@ -19,7 +18,10 @@ const CONTACT = {
   email: 'gerard.bataller.canet@gmail.com',
 };
 
-type CopiedField = 'phone' | 'email' | null;
+type CopyState = {
+  field: 'phone' | 'email';
+  ok: boolean;
+} | null;
 
 function GitHubIcon() {
   return (
@@ -50,48 +52,46 @@ function LinkedInIcon() {
 }
 
 export function NavList() {
-  const reportBand = (el: HTMLElement, id: string) => {
-    setActiveNavTarget({
-      key: `nav-${id}`,
-      getViewportRect: () => {
-        const rect = el.getBoundingClientRect();
-        return { top: rect.top, bottom: rect.bottom };
-      },
-    });
-  };
+  const [activeId, setActiveId] = useState(NAV_ITEMS[0].targetId);
 
-  const clearBand = () => {
-    setActiveNavTarget(null);
-  };
+  // La sección activa es la última cuyo inicio ha pasado el 40 % de la ventana
+  useEffect(() => {
+    const update = () => {
+      const atEnd =
+        window.innerHeight + window.scrollY >=
+        document.documentElement.scrollHeight - 2;
+      let current = NAV_ITEMS[0].targetId;
+      for (const { targetId } of NAV_ITEMS) {
+        const top = document.getElementById(targetId)?.getBoundingClientRect().top;
+        if (top !== undefined && top <= window.innerHeight * 0.4) {
+          current = targetId;
+        }
+      }
+      setActiveId(atEnd ? NAV_ITEMS[NAV_ITEMS.length - 1].targetId : current);
+    };
+    update();
+    window.addEventListener('scroll', update, { passive: true });
+    return () => window.removeEventListener('scroll', update);
+  }, []);
 
-  const handleClick = (event: MouseEvent<HTMLButtonElement>, id: string) => {
-    const rect = event.currentTarget.getBoundingClientRect();
-    pulseHouses(rect.top + rect.height / 2);
-
+  const handleClick = (id: string) => {
     document
       .getElementById(id)
       ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
 
   return (
-    <nav className='hidden lg:block' aria-label='In-page jump links'>
-      <ul className='mt-16 w-max font-display'>
+    <nav aria-label='In-page jump links'>
+      <ul className='mt-6 flex flex-wrap gap-x-6 font-display lg:mt-16 lg:w-max lg:flex-col'>
         {NAV_ITEMS.map((item) => (
           <li key={item.targetId}>
             <button
               type='button'
-              onClick={(event) => handleClick(event, item.targetId)}
-              onPointerEnter={(event) =>
-                reportBand(event.currentTarget, item.targetId)
-              }
-              onPointerLeave={clearBand}
-              onFocus={(event) =>
-                reportBand(event.currentTarget, item.targetId)
-              }
-              onBlur={clearBand}
-              className='group flex items-center py-3 text-sm uppercase tracking-wider text-text/75 transition-colors hover:text-highlight focus-visible:text-highlight'
+              onClick={() => handleClick(item.targetId)}
+              aria-current={activeId === item.targetId ? 'location' : undefined}
+              className='group flex min-h-11 items-center py-3 text-base uppercase tracking-wider text-text transition-colors hover:text-highlight focus-visible:text-highlight aria-[current]:text-highlight'
             >
-              <span className='mr-4 h-[1.5px] w-8 bg-text/40 transition-all group-hover:w-16 group-hover:bg-highlight group-focus-visible:w-16 group-focus-visible:bg-highlight' />
+              <span className='mr-4 hidden h-[1.5px] w-8 bg-text/40 transition-all group-hover:w-16 group-hover:bg-highlight group-focus-visible:w-16 group-focus-visible:bg-highlight group-aria-[current]:w-16 group-aria-[current]:bg-highlight lg:block' />
               <span>{item.label}</span>
             </button>
           </li>
@@ -102,26 +102,30 @@ export function NavList() {
 }
 
 export function ContactLinks() {
-  const [copied, setCopied] = useState<CopiedField>(null);
+  const [copyState, setCopyState] = useState<CopyState>(null);
 
-  const handleCopy = async (
-    value: string,
-    field: Exclude<CopiedField, null>
-  ) => {
+  const handleCopy = async (value: string, field: 'phone' | 'email') => {
+    let ok = true;
     try {
       await navigator.clipboard.writeText(value);
-      setCopied(field);
-      window.setTimeout(() => {
-        setCopied((prev) => (prev === field ? null : prev));
-      }, 2000);
     } catch {
-      setCopied(null);
+      ok = false;
     }
+    const next = { field, ok };
+    setCopyState(next);
+    window.setTimeout(() => {
+      setCopyState((prev) => (prev === next ? null : prev));
+    }, 2500);
   };
+
+  const rows = [
+    { field: 'phone', value: CONTACT.phone, href: `tel:${CONTACT.phone.replaceAll(' ', '')}` },
+    { field: 'email', value: CONTACT.email, href: `mailto:${CONTACT.email}` },
+  ] as const;
 
   return (
     <div className='ml-1 flex flex-col items-start gap-2.5'>
-      <ul className='flex items-center gap-5' aria-label='Social media'>
+      <ul className='flex items-center gap-2' aria-label='Profiles and CV'>
         <li className='shrink-0 text-xs'>
           <a
             href={CONTACT.github}
@@ -129,7 +133,7 @@ export function ContactLinks() {
             rel='noreferrer noopener'
             aria-label='GitHub (opens in a new tab)'
             title='GitHub'
-            className='block text-text/75 transition-colors hover:text-highlight focus-visible:text-highlight'
+            className='flex size-11 items-center justify-center text-text/75 transition-colors hover:text-highlight focus-visible:text-highlight'
           >
             <span className='sr-only'>GitHub</span>
             <GitHubIcon />
@@ -142,36 +146,54 @@ export function ContactLinks() {
             rel='noreferrer noopener'
             aria-label='LinkedIn (opens in a new tab)'
             title='LinkedIn'
-            className='block text-text/75 transition-colors hover:text-highlight focus-visible:text-highlight'
+            className='flex size-11 items-center justify-center text-text/75 transition-colors hover:text-highlight focus-visible:text-highlight'
           >
             <span className='sr-only'>LinkedIn</span>
             <LinkedInIcon />
           </a>
         </li>
+        <li>
+          <a
+            href='/docs/CV_GerardBC.pdf'
+            target='_blank'
+            rel='noopener noreferrer'
+            className='flex min-h-11 items-center text-sm font-medium text-highlight underline underline-offset-4'
+          >
+            View CV (PDF)
+          </a>
+        </li>
       </ul>
 
-      <div className='flex flex-col items-start gap-1.5 text-sm text-text/80'>
-        <button
-          type='button'
-          onClick={() => handleCopy(CONTACT.phone, 'phone')}
-          className='cursor-pointer text-left transition-colors hover:text-highlight focus-visible:text-highlight'
-        >
-          <span>{CONTACT.phone}</span>
-          <span className='ml-2 text-xs font-medium text-highlight'>
-            {copied === 'phone' ? 'copied' : 'copy'}
-          </span>
-        </button>
-
-        <button
-          type='button'
-          onClick={() => handleCopy(CONTACT.email, 'email')}
-          className='cursor-pointer text-left transition-colors hover:text-highlight focus-visible:text-highlight'
-        >
-          <span>{CONTACT.email}</span>
-          <span className='ml-2 text-xs font-medium text-highlight'>
-            {copied === 'email' ? 'copied' : 'copy'}
-          </span>
-        </button>
+      <div className='flex flex-col items-start text-sm text-text/80'>
+        {rows.map((row) => (
+          <div key={row.field} className='flex items-center gap-2'>
+            <a
+              href={row.href}
+              className='flex min-h-11 items-center transition-colors hover:text-highlight focus-visible:text-highlight'
+            >
+              {row.value}
+            </a>
+            <button
+              type='button'
+              onClick={() => handleCopy(row.value, row.field)}
+              aria-label={`Copy ${row.field}`}
+              className='min-h-11 min-w-11 cursor-pointer text-xs font-medium text-highlight hover:underline'
+            >
+              {copyState?.field !== row.field
+                ? 'copy'
+                : copyState.ok
+                  ? 'copied'
+                  : 'copy failed, select the text'}
+            </button>
+          </div>
+        ))}
+        <p role='status' className='sr-only'>
+          {copyState
+            ? copyState.ok
+              ? `${copyState.field} copied`
+              : `Could not copy ${copyState.field}`
+            : ''}
+        </p>
       </div>
     </div>
   );

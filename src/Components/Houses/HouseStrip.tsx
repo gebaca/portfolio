@@ -1,6 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useParallaxStrip } from './useParallaxStrip';
-import type { StripVariant } from './useParallaxStrip';
 import {
   BASE_SCALE,
   HOUSE_SHADOW,
@@ -13,23 +12,22 @@ import type { StripSide } from './houses';
 
 interface HouseStripProps {
   side?: StripSide;
-  variant?: StripVariant;
   parallaxFactor?: number;
   shiftScale?: number;
 }
 
-const FADE_MIN_WIDTH = 1250;
-const FADE_MAX_WIDTH = 1700;
+// Margen libre entre el borde de la ventana y el texto: el contenedor es
+// max-w-7xl (1280px) con 48px de padding.
+const CONTENT_MAX_WIDTH = 1280;
+const CONTENT_PADDING = 48;
+const TEXT_CLEARANCE = 8;
 
-function getViewportOpacity(viewportWidth: number): number {
-  const raw =
-    (viewportWidth - FADE_MIN_WIDTH) / (FADE_MAX_WIDTH - FADE_MIN_WIDTH);
-  return Math.min(1, Math.max(0.03, Number(raw.toFixed(3))));
+function getGutter(viewportWidth: number): number {
+  return Math.max(0, (viewportWidth - CONTENT_MAX_WIDTH) / 2) + CONTENT_PADDING;
 }
 
 export default function HouseStrip({
   side = 'right',
-  variant = 'full',
   parallaxFactor,
   shiftScale,
 }: HouseStripProps) {
@@ -45,12 +43,14 @@ export default function HouseStrip({
   }, []);
 
   const factor = getViewportFactor(viewportWidth);
-  const opacity = getViewportOpacity(viewportWidth);
+  // clientWidth no cuenta la barra de scroll
+  const room =
+    getGutter(document.documentElement.clientWidth || viewportWidth) -
+    TEXT_CLEARANCE;
 
   const pieces = useMemo(() => buildPieces(side), [side]);
   useParallaxStrip(containerRef, columnRef, pieces, factor, {
     side,
-    variant,
     parallaxFactor,
     shiftScale,
   });
@@ -61,7 +61,6 @@ export default function HouseStrip({
     <div
       ref={containerRef}
       aria-hidden='true'
-      style={{ opacity }}
       className={`pointer-events-none fixed inset-y-0 z-0 select-none ${
         isLeft ? 'left-0' : 'right-0'
       }`}
@@ -75,7 +74,9 @@ export default function HouseStrip({
         {pieces.map((piece, index) => {
           const width = Math.round(piece.width * scale);
           const height = Math.round(piece.height * scale);
-          const peek = Math.round((piece.peek ?? PEEK_PX) * factor);
+          const peek = Math.round(
+              Math.min((piece.peek ?? PEEK_PX) * factor, room)
+            );
           const offsetY = piece.offsetY
             ? Math.round(piece.offsetY * factor)
             : 0;

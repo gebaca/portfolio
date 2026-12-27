@@ -42,10 +42,11 @@ export const showcaseProjects: ShowcaseProject[] = [
     title: 'Threaded',
     subtitle: 'Animation for communication',
     description:
-      'A design research project exploring how animation can help users notice and understand permission changes in complex software.\n\nThe paper introduces Threaded, a visual prototype demonstrating how changes in access permissions could be communicated through motion and visual cues.',
+      'Permission changes in complex software are easy to miss. I designed Threaded, a prototype that communicates them through motion and visual cues.',
     results:
-      '8/9 participants noticed the change in the standard interface, compared with 9/9 using Threaded.',
+      'Early test: 8 of 9 participants noticed the change in the standard interface, and 9 of 9 with Threaded.',
     image: '/proyectos/threaded/Animation-new.gif',
+    poster: '/proyectos/threaded/poster.png',
     imageAlt:
       'Threaded prototype: a permission change communicated through motion and visual cues',
     link: {
@@ -59,6 +60,7 @@ export const showcaseProjects: ShowcaseProject[] = [
     description:
       'A B2B wealth management dashboard, from case study to working prototype.',
     image: '/proyectos/Wealthwatcher/wealthwatcher.gif',
+    poster: '/proyectos/Wealthwatcher/poster.png',
     link: {
       kind: 'live',
       href: 'https://horizon-wealth-dashboard.vercel.app/',
@@ -66,22 +68,12 @@ export const showcaseProjects: ShowcaseProject[] = [
     stack: ['React', 'TypeScript', 'GSAP', 'Tailwind CSS'],
   },
   {
-    id: 4,
-    title: 'gerardbataller.com(v2)',
-    description: 'Previous portfolio website',
-    image: '/proyectos/portfolio/portfolio.gif',
-    link: {
-      kind: 'live',
-      href: 'https://gerard-bataller.vercel.app/',
-    },
-    stack: ['React', 'TypeScript', 'GSAP', 'Tailwind CSS', 'Figma'],
-  },
-  {
     id: 3,
     title: 'Football B2B',
     description:
       'A case study on B2B software for football academies: research, product thinking and design.',
     image: '/proyectos/footballB2B/football.gif',
+    poster: '/proyectos/footballB2B/poster.png',
     link: {
       kind: 'case-study',
       href: 'https://app.notion.com/p/SaaS-Football-Academy-3608d03cc89680f3a004ebd86ba23143',
@@ -107,6 +99,12 @@ export const archivedProjects: ArchivedProject[] = [
     title: 'Hyrulepedia',
     stack: ['React', 'GSAP', 'TypeScript', 'Firebase', 'Tailwind CSS'],
     url: 'https://hyrulepedia.web.app/login',
+  },
+  {
+    id: 19,
+    title: 'gerardbataller.com(v2)',
+    stack: ['React', 'TypeScript', 'GSAP', 'Tailwind CSS', 'Figma'],
+    url: 'https://gerard-bataller.vercel.app/',
   },
   {
     id: 6,

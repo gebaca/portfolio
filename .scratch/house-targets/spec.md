@@ -60,3 +60,7 @@ Delete `cardRef`, `archiveLinkRef`, `reportBand`, `clearBand`, `reportArchiveLin
 
 - The left strip moves less (`shiftScale` 0.35 against 1, line 52 of the hook). If following the
   mouse looks too faint, raise it. It also scales the menu hover and click push.
+
+## Comments
+
+2026-12-26: Superseded in part. The menu hover and click push were also removed (they did not look good, "for now"), so `houseNav.ts` is deleted and both strips only follow the mouse.

@@ -7,7 +7,7 @@
 
   --color-bg: #fef4de;
   --color-text: #01054e;
-  --color-muted: #687096;
+  --color-muted: #50587d;
   --color-highlight: #2d5e8a;
 
   /* Aliases compartidos por las secciones y el archivo */
@@ -57,6 +57,11 @@
     @apply font-medium text-text;
   }
 
+  p,
+  li {
+    text-wrap: pretty;
+  }
+
   li,
   td {
     @apply text-base leading-relaxed;
@@ -65,7 +70,8 @@
 /* Cuando una tarjeta tiene hover o foco, el resto se desenfoca muy ligeramente */
 @media (hover: hover) and (min-width: 1024px) {
   .works-list:has(.work-card:is(:hover, :focus-within))
-    .work-card:not(:is(:hover, :focus-within)) {
+    .work-card:not(:is(:hover, :focus-within))
+    img {
     opacity: 0.6;
   }
 }
