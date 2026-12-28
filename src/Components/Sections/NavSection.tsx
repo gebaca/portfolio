@@ -82,17 +82,16 @@ export function NavList() {
 
   return (
     <nav aria-label='In-page jump links'>
-      <ul className='mt-6 flex flex-wrap gap-x-6 font-display lg:mt-16 lg:w-max lg:flex-col'>
+      <ul className='mt-6 flex flex-wrap gap-x-6 lg:mt-12 lg:w-max lg:flex-col'>
         {NAV_ITEMS.map((item) => (
           <li key={item.targetId}>
             <button
               type='button'
               onClick={() => handleClick(item.targetId)}
               aria-current={activeId === item.targetId ? 'location' : undefined}
-              className='group flex min-h-11 items-center py-3 text-base uppercase tracking-wider text-text transition-colors hover:text-highlight focus-visible:text-highlight aria-[current]:text-highlight'
+              className='flex min-h-11 cursor-pointer items-center py-3 text-[19px] hover:text-highlight aria-[current]:font-semibold aria-[current]:text-highlight'
             >
-              <span className='mr-4 hidden h-[1.5px] w-8 bg-text/40 transition-all group-hover:w-16 group-hover:bg-highlight group-focus-visible:w-16 group-focus-visible:bg-highlight group-aria-[current]:w-16 group-aria-[current]:bg-highlight lg:block' />
-              <span>{item.label}</span>
+              {item.label}
             </button>
           </li>
         ))}
@@ -124,8 +123,8 @@ export function ContactLinks() {
   ] as const;
 
   return (
-    <div className='ml-1 flex flex-col items-start gap-2.5'>
-      <ul className='flex items-center gap-2' aria-label='Profiles and CV'>
+    <div className='flex flex-col items-start gap-2.5'>
+      <ul className='-ml-2.5 flex items-center gap-2' aria-label='Profiles and CV'>
         <li className='shrink-0 text-xs'>
           <a
             href={CONTACT.github}
@@ -133,7 +132,7 @@ export function ContactLinks() {
             rel='noreferrer noopener'
             aria-label='GitHub (opens in a new tab)'
             title='GitHub'
-            className='flex size-11 items-center justify-center text-text/75 transition-colors hover:text-highlight focus-visible:text-highlight'
+            className='flex size-11 items-center justify-center hover:text-highlight'
           >
             <span className='sr-only'>GitHub</span>
             <GitHubIcon />
@@ -146,7 +145,7 @@ export function ContactLinks() {
             rel='noreferrer noopener'
             aria-label='LinkedIn (opens in a new tab)'
             title='LinkedIn'
-            className='flex size-11 items-center justify-center text-text/75 transition-colors hover:text-highlight focus-visible:text-highlight'
+            className='flex size-11 items-center justify-center hover:text-highlight'
           >
             <span className='sr-only'>LinkedIn</span>
             <LinkedInIcon />
@@ -157,19 +156,19 @@ export function ContactLinks() {
             href='/docs/CV_GerardBC.pdf'
             target='_blank'
             rel='noopener noreferrer'
-            className='flex min-h-11 items-center text-sm font-medium text-highlight underline underline-offset-4'
+            className='flex min-h-11 items-center text-base underline hover:text-highlight'
           >
             View CV (PDF)
           </a>
         </li>
       </ul>
 
-      <div className='flex flex-col items-start text-sm text-text/80'>
+      <div className='flex flex-col items-start text-base'>
         {rows.map((row) => (
           <div key={row.field} className='flex items-center gap-2'>
             <a
               href={row.href}
-              className='flex min-h-11 items-center transition-colors hover:text-highlight focus-visible:text-highlight'
+              className='flex min-h-11 items-center hover:text-highlight'
             >
               {row.value}
             </a>
@@ -177,7 +176,7 @@ export function ContactLinks() {
               type='button'
               onClick={() => handleCopy(row.value, row.field)}
               aria-label={`Copy ${row.field}`}
-              className='min-h-11 min-w-11 cursor-pointer text-xs font-medium text-highlight hover:underline'
+              className='min-h-11 min-w-11 cursor-pointer text-[15px] text-muted hover:text-highlight'
             >
               {copyState?.field !== row.field
                 ? 'copy'

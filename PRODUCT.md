@@ -8,7 +8,7 @@ web
 
 ## Users
 
-Hiring teams (recruiters, designers and engineers) evaluating Gerard Bataller Canet for a junior frontend role. They want to judge the work and decide whether to get in touch.
+Hiring teams (recruiters, designers and engineers) evaluating Gerard Bataller Canet for a frontend role. They want to judge the work and decide whether to get in touch.
 
 ## Product Purpose
 

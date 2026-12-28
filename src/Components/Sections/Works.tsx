@@ -2,24 +2,6 @@ import { Link } from 'react-router-dom';
 import { showcaseProjects, linkLabels } from '../utils/projects';
 import type { ShowcaseProject } from '../utils/projects';
 
-function ExternalArrowIcon() {
-  return (
-    <svg
-      xmlns='http://www.w3.org/2000/svg'
-      viewBox='0 0 20 20'
-      fill='currentColor'
-      aria-hidden='true'
-      className='ml-1 inline-block h-4 w-4 shrink-0 translate-y-px transition-transform group-hover:-translate-y-1 group-hover:translate-x-1 group-focus-visible:-translate-y-1 group-focus-visible:translate-x-1 motion-reduce:transition-none'
-    >
-      <path
-        fillRule='evenodd'
-        d='M5.22 14.78a.75.75 0 001.06 0l7.22-7.22v5.69a.75.75 0 001.5 0v-7.5a.75.75 0 00-.75-.75h-7.5a.75.75 0 000 1.5h5.69l-7.22 7.22a.75.75 0 000 1.06z'
-        clipRule='evenodd'
-      />
-    </svg>
-  );
-}
-
 function ProjectCard({
   project,
   priority,
@@ -35,59 +17,35 @@ function ProjectCard({
 
   return (
     <article
-      className={`work-card group relative py-6 transition-[filter,opacity] duration-100 motion-reduce:transition-none ${
-        hasLink ? 'cursor-pointer' : ''
-      }`}
+      data-focus
+      className={`py-6 ${hasLink ? 'group cursor-pointer' : ''}`}
     >
-      <div className='flex flex-wrap items-center gap-x-2 gap-y-1'>
-        <h3 className='font-bold'>
-          {project.link?.href ? (
-            <a
-              href={project.link.href}
-              target='_blank'
-              rel='noopener noreferrer'
-              aria-label={`${linkLabel}: ${project.title} (opens in a new tab)`}
-              className='inline-flex items-baseline transition-colors group-hover:text-highlight focus-visible:text-highlight focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-highlight'
-            >
-              <span
-                aria-hidden='true'
-                className='absolute -inset-x-4 -inset-y-3 z-0 rounded-lg transition-colors group-hover:bg-wash-100/30 sm:-inset-x-6 sm:-inset-y-4'
-              />
-              <span className='relative z-10'>
-                {project.title}
-                {project.subtitle && (
-                  <span className='font-light text-text/70'>
-                    {' '}
-                    · {project.subtitle}
-                  </span>
-                )}
-                <ExternalArrowIcon />
-              </span>
-            </a>
-          ) : (
-            <span>
-              {project.title}
-              {project.subtitle && (
-                <span className='font-light text-text/70'>
-                  {' '}
-                  · {project.subtitle}
-                </span>
-              )}
-            </span>
-          )}
-        </h3>
-        {linkLabel && (
-          <span
-            aria-hidden='true'
-            className='text-xs font-medium text-highlight'
+      <h3 className='text-[22px] leading-snug'>
+        {project.link?.href ? (
+          <a
+            href={project.link.href}
+            target='_blank'
+            rel='noopener noreferrer'
+            aria-label={`${linkLabel}: ${project.title} (opens in a new tab)`}
+            className='underline group-hover:text-highlight'
           >
-            {linkLabel}
-          </span>
+            {/* Cubre toda la tarjeta para que cualquier clic abra el enlace */}
+            <span
+              aria-hidden='true'
+              className='absolute -inset-x-4 -inset-y-1 z-0'
+            />
+            <span className='relative z-10'>{project.title}</span>
+          </a>
+        ) : (
+          project.title
         )}
-      </div>
+      </h3>
+      {project.subtitle && (
+        <p className='text-[15px] text-muted'>{project.subtitle}</p>
+      )}
 
       {paragraphs.length > 0 && (
-        <div className='pointer-events-none relative z-10 mt-3 space-y-3'>
+        <div className='pointer-events-none relative z-10 mt-2.5 space-y-3'>
           {paragraphs.map((paragraph, index) => (
             <p key={index}>{paragraph}</p>
           ))}
@@ -95,7 +53,7 @@ function ProjectCard({
       )}
 
       {project.results && (
-        <p className='pointer-events-none relative z-10 mt-3 text-sm text-text/80'>
+        <p className='pointer-events-none relative z-10 mt-2.5 text-[15px] text-muted'>
           {project.results}
         </p>
       )}
@@ -111,25 +69,19 @@ function ProjectCard({
           src={project.image}
           alt={project.imageAlt ?? `${project.title} preview`}
           loading={priority ? 'eager' : 'lazy'}
-          className='h-auto w-full rounded border border-ink/10'
+          className='shot h-auto w-full'
         />
       </picture>
 
-      {project.stack && project.stack.length > 0 && (
-        <ul
-          className='pointer-events-none relative z-10 mt-4 flex flex-wrap gap-2'
-          aria-label='Technologies'
-        >
-          {project.stack.map((technology) => (
-            <li
-              key={technology}
-              className='rounded-full bg-wash-100/60 px-3 py-1 text-xs font-medium text-wash-700'
-            >
-              {technology}
-            </li>
-          ))}
-        </ul>
-      )}
+      <p className='pointer-events-none relative z-10 mt-3.5 flex flex-wrap gap-x-5 text-[15px] text-muted'>
+        {linkLabel && <span aria-hidden='true'>{linkLabel}</span>}
+        {project.stack && project.stack.length > 0 && (
+          <span>
+            <span className='sr-only'>Technologies: </span>
+            {project.stack.join(', ')}
+          </span>
+        )}
+      </p>
     </article>
   );
 }
@@ -141,14 +93,11 @@ export default function Works() {
       aria-labelledby='works-title'
       className='min-h-screen scroll-mt-20'
     >
-      <h2
-        id='works-title'
-        className='mb-2 text-sm font-semibold uppercase tracking-widest text-muted'
-      >
+      <h2 id='works-title' className='mb-2'>
         Works
       </h2>
 
-      <div className='works-list'>
+      <div className='space-y-6'>
         {showcaseProjects.map((project, index) => (
           <ProjectCard
             key={project.id}
@@ -160,15 +109,9 @@ export default function Works() {
 
       <Link
         to='/archive'
-        className='group mt-10 inline-flex items-center gap-1.5 text-base font-medium leading-tight text-ink transition-colors hover:text-highlight focus-visible:text-highlight focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-highlight motion-reduce:transition-none'
+        className='mt-10 inline-block font-semibold underline hover:text-highlight'
       >
-        <span>View all projects</span>
-        <span
-          aria-hidden='true'
-          className='inline-block transition-transform duration-200 group-hover:translate-x-1 group-focus-visible:translate-x-1 motion-reduce:transition-none'
-        >
-          →
-        </span>
+        View all projects
       </Link>
     </section>
   );

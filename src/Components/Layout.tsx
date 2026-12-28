@@ -1,7 +1,6 @@
 import { useEffect, useSyncExternalStore } from 'react';
 import { Outlet, useLocation } from 'react-router-dom';
 import HouseStrip from './Houses/HouseStrip';
-import { PARALLAX } from './Houses/motion';
 
 // Al cambiar de ruta vuelve arriba, salvo que la URL lleve un #hash (entonces va a esa sección)
 function ScrollToTop() {
@@ -18,7 +17,7 @@ function ScrollToTop() {
   return null;
 }
 
-// Las casas solo se montan en pantallas anchas: en las pequeñas no caben
+// Las tiras de casas solo se montan en pantallas anchas: en las pequeñas no caben
 const wide = window.matchMedia('(min-width: 1024px)');
 
 function subscribeWide(onChange: () => void) {
@@ -34,12 +33,12 @@ export default function Layout() {
       <ScrollToTop />
       {showHouses && (
         <>
-          <HouseStrip side='left' parallaxFactor={PARALLAX} />
-          <HouseStrip side='right' parallaxFactor={PARALLAX} />
+          <HouseStrip side='left' />
+          <HouseStrip side='right' />
         </>
       )}
       {/* relative z-10: el contenido queda por encima de las casas (z-0) */}
-      <div className='relative z-10'>
+      <div className='relative z-10 overflow-x-clip'>
         <Outlet />
       </div>
     </>

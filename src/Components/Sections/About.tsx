@@ -2,19 +2,18 @@ export default function About() {
   return (
     <section
       id='about'
+      data-focus
       aria-label='About me'
       className='mb-16 scroll-mt-16 md:mb-24 lg:mb-36 lg:scroll-mt-24'
     >
-      <h2 className='mb-8 text-sm font-semibold uppercase tracking-widest text-muted'>
-        About
-      </h2>
+      <h2 className='mb-8'>About</h2>
 
-      <div className='max-w-[68ch] space-y-4 leading-relaxed text-text/80'>
+      <div className='max-w-[68ch] space-y-4 leading-relaxed'>
         <p>
           When I encounter something I don&apos;t understand, I investigate it
           rather than work around it. I read documentation, explore different
           approaches and build{' '}
-          <strong className='font-semibold text-[#01054E]'>
+          <strong className='font-semibold text-text'>
             small experiments
           </strong>{' '}
           to understand how things behave before committing to a solution. I
