@@ -1,3 +1,5 @@
+import StackList from '../StackList';
+
 interface ExperienceItem {
   company: string;
   role: string;
@@ -44,7 +46,7 @@ const experiences: ExperienceItem[] = [
 export default function Experience() {
   return (
     <section id='experience' className='scroll-mt-24'>
-      <h2 className='mb-8'>Experience</h2>
+      <h2 data-fade className='mb-8'>Experience</h2>
 
       <div className='space-y-14'>
         {experiences.map((experience) => {
@@ -54,6 +56,7 @@ export default function Experience() {
             <article
               key={experience.company}
               data-focus
+              data-fade
               className={`group grid grid-cols-1 gap-2 sm:grid-cols-[140px_1fr] sm:gap-6 ${
                 isClickable ? 'cursor-pointer' : ''
               }`}
@@ -108,7 +111,7 @@ export default function Experience() {
                 {/* Technologies */}
                 <p className='relative z-10 mt-3 text-[15px] text-muted'>
                   <span className='sr-only'>Skills: </span>
-                  {experience.technologies.join(', ')}
+                  <StackList items={experience.technologies} />
                 </p>
               </div>
             </article>
@@ -116,6 +119,7 @@ export default function Experience() {
         })}
       </div>
       <a
+        data-fade
         href='/docs/CV_GerardBC.pdf'
         target='_blank'
         rel='noopener noreferrer'

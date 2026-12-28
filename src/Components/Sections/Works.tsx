@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 import { showcaseProjects, linkLabels } from '../utils/projects';
 import type { ShowcaseProject } from '../utils/projects';
+import StackList from '../StackList';
 
 function ProjectCard({
   project,
@@ -18,6 +19,7 @@ function ProjectCard({
   return (
     <article
       data-focus
+      data-fade
       className={`py-6 ${hasLink ? 'group cursor-pointer' : ''}`}
     >
       <h3 className='text-[22px] leading-snug'>
@@ -78,7 +80,7 @@ function ProjectCard({
         {project.stack && project.stack.length > 0 && (
           <span>
             <span className='sr-only'>Technologies: </span>
-            {project.stack.join(', ')}
+            <StackList items={project.stack} />
           </span>
         )}
       </p>
@@ -93,7 +95,7 @@ export default function Works() {
       aria-labelledby='works-title'
       className='min-h-screen scroll-mt-20'
     >
-      <h2 id='works-title' className='mb-2'>
+      <h2 data-fade id='works-title' className='mb-2'>
         Works
       </h2>
 
@@ -108,6 +110,7 @@ export default function Works() {
       </div>
 
       <Link
+        data-fade
         to='/archive'
         className='mt-10 inline-block font-semibold underline hover:text-highlight'
       >

@@ -1,25 +1,30 @@
 import { Link } from 'react-router-dom';
 import { archivedProjects } from '../utils/projects';
+import StackList from '../StackList';
+import { useFadeIn } from '../useFadeIn';
 
 function displayUrl(url: string) {
   return new URL(url).hostname.replace(/^www\./, '');
 }
 
 export default function Archive() {
+  useFadeIn();
+
   return (
     <main className='page-width min-h-screen py-16 md:py-22'>
       <Link
+        data-fade
         to='/#works'
         className='text-base underline hover:text-highlight'
       >
         Back
       </Link>
 
-      <h1 className='mt-8'>All Projects</h1>
+      <h1 data-fade className='mt-8'>All Projects</h1>
 
       <table className='mt-12 w-full border-collapse text-left'>
         <thead>
-          <tr className='border-b border-muted text-sm text-muted'>
+          <tr data-fade className='border-b border-muted text-sm text-muted'>
             <th scope='col' className='py-4 pr-6 font-medium sm:w-[32%]'>
               Project
             </th>
@@ -39,7 +44,7 @@ export default function Archive() {
         </thead>
         <tbody>
           {archivedProjects.map((project) => (
-            <tr key={project.id} className='border-b border-line align-top'>
+            <tr data-fade key={project.id} className='border-b border-line align-top'>
               <td className='py-5 pr-6 font-semibold text-text'>
                 {project.url ? (
                   <a
@@ -56,7 +61,7 @@ export default function Archive() {
                 )}
               </td>
               <td className='hidden py-5 pr-6 lg:table-cell'>
-                {project.stack.join(', ')}
+                <StackList items={project.stack} />
               </td>
               <td className='hidden py-5 sm:table-cell'>
                 {project.url && (

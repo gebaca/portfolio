@@ -47,6 +47,7 @@ export function useHouseStrip(
 
           let pointerY = Number.POSITIVE_INFINITY;
           let bands: { top: number; bottom: number }[] = [];
+          let rate = 0; // fracción del scroll a la que se mueve la tira
 
           // Se mide una vez y al cambiar el tamaño, no en cada fotograma
           const measure = () => {
@@ -54,14 +55,18 @@ export function useHouseStrip(
               top: house.offsetTop,
               bottom: house.offsetTop + house.offsetHeight,
             }));
+            const maxScroll = Math.max(
+              0,
+              document.documentElement.scrollHeight - window.innerHeight
+            );
+            // La tira no se repite: solo sube lo que le sobra por debajo de la
+            // ventana, para que al final de la página siga ahí
+            const spare = Math.max(0, column.offsetHeight - window.innerHeight);
+            rate = maxScroll ? Math.min(PARALLAX, spare / maxScroll) : 0;
             if (nativeParallax) {
-              const maxScroll = Math.max(
-                0,
-                document.documentElement.scrollHeight - window.innerHeight
-              );
               column.style.setProperty(
                 '--parallax-distance',
-                `${-maxScroll * PARALLAX}px`
+                `${-maxScroll * rate}px`
               );
             }
           };
@@ -71,7 +76,7 @@ export function useHouseStrip(
             const block = document
               .querySelector('[data-focus][data-active]')
               ?.getBoundingClientRect();
-            const columnY = motion ? -window.scrollY * PARALLAX : 0;
+            const columnY = motion ? -window.scrollY * rate : 0;
 
             // Si no ha cambiado nada, no hay nada que hacer
             const now = [columnY, pointerY, block?.top, block?.bottom].join();

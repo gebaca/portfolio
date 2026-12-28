@@ -1,6 +1,6 @@
 export const MAX_SHIFT = 22; // cuánto sale una casa hacia el centro (px)
 export const RADIUS = 240; // alcance del ratón, en vertical (px)
-export const PARALLAX = 0.2; // las tiras se mueven al 20 % de la velocidad del scroll
+export const PARALLAX = 0.2; // como mucho, las tiras van al 20 % del scroll
 
 function smooth(t: number): number {
   const x = Math.min(1, Math.max(0, t));

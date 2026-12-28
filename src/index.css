@@ -1,7 +1,8 @@
 @import 'tailwindcss';
 
 @theme {
-  --font-sans: 'Bricolage Grotesque', system-ui, sans-serif;
+  --font-display: 'Architects Daughter', cursive;
+  --font-sans: 'Plus Jakarta Sans', system-ui, sans-serif;
 
   --color-bg: #141f40; /* noche: fondo de la página */
   --color-text: #dee0e6; /* luna: texto. No es blanco puro para no cansar la vista */
@@ -16,6 +17,8 @@
     background-color: var(--color-bg);
     color: var(--color-text);
     font-family: var(--font-sans);
+    /* Evita que el navegador invente negritas falsas si falta el peso */
+    font-synthesis: none;
   }
 
   body {
@@ -24,11 +27,11 @@
   }
 
   h1 {
-    @apply text-[40px] leading-[1.04] font-[650] tracking-[-0.025em] xl:text-[52px];
+    @apply font-display text-[40px] leading-[1.1] font-normal tracking-[-0.03em] xl:text-[50px];
   }
 
   h2 {
-    @apply text-[26px] leading-tight font-semibold tracking-[-0.01em];
+    @apply font-display text-[26px] leading-tight font-normal;
   }
 
   h3 {

@@ -13,9 +13,6 @@ export const BASE_SCALE = 0.5;
 export const PEEK_PX = 125; // cuánto asoma cada casa en reposo, como máximo (px a 1440)
 export const VERTICAL_OVERLAP_PX = 6;
 
-// Cada tira se repite para que siga habiendo casas al final de una página larga
-const CYCLES = 3;
-
 export function getViewportFactor(viewportWidth: number): number {
   return Math.min(1.15, Math.max(0.7, viewportWidth / 1440));
 }
@@ -44,13 +41,11 @@ const HOUSES: Record<StripSide, { height: number; offsetY?: number }[]> = {
 
 export function buildPieces(side: StripSide): HousePiece[] {
   const folder = `/casas/noche/${side === 'left' ? 'izquierda' : 'derecha'}`;
-  const cycle = HOUSES[side].map((house, index) => ({
+  // Cada casa sale una sola vez: la tira no se repite
+  return HOUSES[side].map((house, id) => ({
     ...house,
-    image: `${folder}/h${index + 1}.webp`,
-    light: `${folder}/h${index + 1}-luz.webp`,
+    id,
+    image: `${folder}/h${id + 1}.webp`,
+    light: `${folder}/h${id + 1}-luz.webp`,
   }));
-
-  return Array.from({ length: CYCLES }, () => cycle)
-    .flat()
-    .map((house, id) => ({ id, ...house }));
 }

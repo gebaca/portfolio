@@ -4,9 +4,11 @@ import { ContactLinks, NavList } from '../Sections/NavSection';
 import About from '../Sections/About';
 import Experience from '../Sections/Experience';
 import Works from '../Sections/Works';
+import { useFadeIn } from '../useFadeIn';
 
 export default function Home() {
   useFocusBlock();
+  useFadeIn();
 
   return (
     <div className='min-h-screen'>
@@ -21,21 +23,21 @@ export default function Home() {
         {/* Columna izquierda fija */}
         <header className='lg:sticky lg:top-0 lg:flex lg:max-h-screen lg:w-[46%] lg:flex-col lg:justify-between lg:py-20'>
           <div>
-            <h1>Gerard Bataller Canet</h1>
-            <p className='mt-3.5 text-xl leading-snug font-medium xl:text-[21px]'>
+            <h1 data-fade>Gerard Bataller Canet</h1>
+            <p data-fade className='mt-3.5 text-xl leading-snug font-medium xl:text-[21px]'>
               Frontend Developer with UX/UI design experience
             </p>
-            <p className='mt-3.5 max-w-[350px]'>
+            <p data-fade className='mt-3.5 max-w-[350px]'>
               I design and build interfaces that make complex software easy to
               understand. Looking for a frontend role, available now.
             </p>
 
-            <div>
+            <div data-fade>
               <NavList />
             </div>
           </div>
 
-          <div className='mt-8'>
+          <div data-fade className='mt-8'>
             <ContactLinks />
           </div>
         </header>
