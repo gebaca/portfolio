@@ -189,7 +189,7 @@ body::before {
       :focus-visible,
       :has(:focus-visible)
     ) {
-    opacity: 0.6;
+    opacity: 0.75; /* el gris pequeño sigue por encima de 4.5:1 */
   }
 
   /* La opacidad ya las atenúa: sin oscurecerlas dos veces */
