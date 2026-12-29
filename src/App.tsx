@@ -9,6 +9,8 @@ export default function App() {
       <Route element={<Layout />}>
         <Route path='/' element={<Home />} />
         <Route path='/archive' element={<Archive />} />
+        <Route path='/es' element={<Home />} />
+        <Route path='/es/archive' element={<Archive />} />
       </Route>
     </Routes>
   );

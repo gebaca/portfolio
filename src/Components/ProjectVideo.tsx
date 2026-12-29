@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { useStrings } from './utils/i18n';
 import type { ProjectMedia } from './utils/projects';
 
 /**
@@ -12,6 +13,7 @@ export default function ProjectVideo({
   media: ProjectMedia;
   label: string;
 }) {
+  const t = useStrings();
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const pausedByUser = useRef(
     window.matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -63,7 +65,7 @@ export default function ProjectVideo({
       <button
         type='button'
         onClick={toggle}
-        aria-label={`${playing ? 'Pause' : 'Play'} animation: ${label}`}
+        aria-label={`${playing ? t.pause : t.play}: ${label}`}
         className='absolute right-2 bottom-2 z-20 flex size-11 cursor-pointer items-center justify-center rounded-full bg-bg text-text hover:text-highlight'
       >
         <svg

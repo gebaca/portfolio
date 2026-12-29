@@ -1,11 +1,15 @@
 import { Link } from 'react-router-dom';
 import { showcaseProjects, linkLabels } from '../utils/projects';
 import type { ShowcaseProject } from '../utils/projects';
+import { localPath, useLang, useStrings } from '../utils/i18n';
 import ProjectVideo from '../ProjectVideo';
 import StackList from '../StackList';
 
 function ProjectCard({ project }: { project: ShowcaseProject }) {
-  const linkLabel = linkLabels[project.link.kind];
+  const t = useStrings();
+  const lang = useLang();
+  const linkLabel = linkLabels[project.link.kind][lang];
+  const note = project.media.note?.[lang];
   // El enlace del título es el principal; estos repiten destino solo para el ratón
   const mouseLink = {
     href: project.link.href,
@@ -22,26 +26,26 @@ function ProjectCard({ project }: { project: ShowcaseProject }) {
           href={project.link.href}
           target='_blank'
           rel='noopener noreferrer'
-          aria-label={`${linkLabel}: ${project.title} (opens in a new tab)`}
+          aria-label={`${linkLabel}: ${project.title} (${t.newTab})`}
           className='block-title underline hover:text-highlight'
         >
           {project.title}
         </a>
       </h3>
       {project.subtitle && (
-        <p className='text-[15px] text-muted'>{project.subtitle}</p>
+        <p className='text-[15px] text-muted'>{project.subtitle[lang]}</p>
       )}
 
-      <p className='mt-2.5 max-w-[600px]'>{project.description}</p>
+      <p className='mt-2.5 max-w-[600px]'>{project.description[lang]}</p>
 
       {project.results && (
         <p className='mt-2.5 max-w-[540px] text-[15px] text-muted'>
-          {project.results}
+          {project.results[lang]}
         </p>
       )}
 
       <div className='relative mt-5'>
-        <ProjectVideo media={project.media} label={project.media.alt} />
+        <ProjectVideo media={project.media} label={project.media.alt[lang]} />
         <a {...mouseLink} className='absolute inset-0 z-10' />
       </div>
 
@@ -51,17 +55,20 @@ function ProjectCard({ project }: { project: ShowcaseProject }) {
         </a>
         {project.stack && (
           <span>
-            <span className='sr-only'>Technologies: </span>
+            <span className='sr-only'>{t.technologies}: </span>
             <StackList items={project.stack} />
           </span>
         )}
-        {project.media.note && <span>{project.media.note}</span>}
+        {note && <span>{note}</span>}
       </p>
     </article>
   );
 }
 
 export default function Projects() {
+  const t = useStrings();
+  const lang = useLang();
+
   return (
     <section
       id='projects'
@@ -69,7 +76,7 @@ export default function Projects() {
       className='min-h-screen scroll-mt-20'
     >
       <h2 data-fade id='projects-title' className='mb-2'>
-        Projects
+        {t.projects}
       </h2>
 
       <div className='space-y-6'>
@@ -80,10 +87,10 @@ export default function Projects() {
 
       <Link
         data-fade
-        to='/archive'
+        to={localPath(lang, '/archive')}
         className='mt-7 inline-flex min-h-11 items-center font-semibold underline hover:text-highlight'
       >
-        View all projects
+        {t.viewAll}
       </Link>
     </section>
   );

@@ -10,6 +10,8 @@ const TOOL_COLORS: Record<string, string> = {
   gsap: '#8fe01e',
   'tailwind css': '#2dd4bf',
   figma: '#ff8a65',
+  python: '#ffd43b',
+  fastapi: '#2dd4a7',
   firebase: '#ffb02e',
   'c#': '#c79bf2',
   'c++': '#8fb4ff',

@@ -1,3 +1,5 @@
+import type { Localized } from './i18n';
+
 export type LinkKind = 'live' | 'case-study' | 'paper';
 
 export interface ProjectLink {
@@ -6,10 +8,10 @@ export interface ProjectLink {
 }
 
 // Texto visible de cada tipo de enlace
-export const linkLabels: Record<LinkKind, string> = {
-  live: 'Live project',
-  'case-study': 'Case study',
-  paper: 'Paper',
+export const linkLabels: Record<LinkKind, Localized> = {
+  live: { en: 'Live project', es: 'Proyecto en vivo' },
+  'case-study': { en: 'Case study', es: 'Caso de estudio' },
+  paper: { en: 'Paper', es: 'Artículo' },
 };
 
 /** Animación de un proyecto, con su imagen fija. */
@@ -18,8 +20,8 @@ export interface ProjectMedia {
   poster: string; // se ve hasta que arranca el vídeo
   width: number;
   height: number;
-  alt: string;
-  note?: string; // aclaración visible junto a las tecnologías
+  alt: Localized;
+  note?: Partial<Localized>; // aclaración visible junto a las tecnologías
   mobileFocus?: string; // object-position: qué parte se ve en el recorte de móvil
 }
 
@@ -27,9 +29,9 @@ export interface ProjectMedia {
 export interface ShowcaseProject {
   id: number;
   title: string;
-  subtitle?: string;
-  description: string;
-  results?: string;
+  subtitle?: Localized;
+  description: Localized;
+  results?: Localized;
   media: ProjectMedia;
   link: ProjectLink;
   stack?: string[];
@@ -49,17 +51,27 @@ export const showcaseProjects: ShowcaseProject[] = [
   {
     id: 1,
     title: 'Threaded',
-    subtitle: 'Animation for communication',
-    description:
-      'Permission changes in complex software are easy to miss. I designed Threaded, a prototype that communicates them through motion and visual cues.',
-    results:
-      'Early test: 8 of 9 participants noticed the change in the standard interface, and 9 of 9 with Threaded.',
+    subtitle: {
+      en: 'Animation for communication',
+      es: 'Animación para comunicar',
+    },
+    description: {
+      en: 'Permission changes in complex software are easy to miss. I designed Threaded, a prototype that communicates them through motion and visual cues.',
+      es: 'En el software complejo es fácil pasar por alto un cambio de permisos. Diseñé Threaded, un prototipo que los comunica con movimiento y señales visuales.',
+    },
+    results: {
+      en: 'What I learned: animation helps both new and existing users adapt to software. In an early test, 9 of 9 participants noticed the change with Threaded, and 8 of 9 without it.',
+      es: 'Lo que aprendí: la animación ayuda tanto a usuarios nuevos como habituales a adaptarse al software. En una primera prueba, 9 de 9 participantes notaron el cambio con Threaded, y 8 de 9 sin él.',
+    },
     media: {
       video: '/proyectos/threaded/threaded.mp4',
       poster: '/proyectos/threaded/poster.png',
       width: 1052,
       height: 398,
-      alt: 'Threaded prototype: a permission change communicated through motion and visual cues',
+      alt: {
+        en: 'Threaded prototype: a permission change communicated through motion and visual cues',
+        es: 'Prototipo de Threaded: un cambio de permisos comunicado con movimiento y señales visuales',
+      },
       mobileFocus: '0% 50%',
     },
     link: {
@@ -70,15 +82,20 @@ export const showcaseProjects: ShowcaseProject[] = [
   {
     id: 2,
     title: 'Wealth Watcher',
-    description:
-      'A B2B wealth management dashboard, from case study to working prototype.',
+    description: {
+      en: 'A B2B wealth management dashboard, from case study to working prototype.',
+      es: 'Un panel B2B de gestión de patrimonios, del caso de estudio al prototipo funcional.',
+    },
     media: {
       video: '/proyectos/Wealthwatcher/wealthwatcher.mp4',
       poster: '/proyectos/Wealthwatcher/poster.png',
       width: 1280,
       height: 594,
-      alt: 'Wealth Watcher dashboard: portfolio totals, performance chart and asset distribution',
-      note: 'Interface in Spanish',
+      alt: {
+        en: 'Wealth Watcher dashboard: portfolio totals, performance chart and asset distribution',
+        es: 'Panel de Wealth Watcher: totales de la cartera, gráfico de rendimiento y distribución de activos',
+      },
+      note: { en: 'Interface in Spanish' },
       mobileFocus: '22% 50%',
     },
     link: {
@@ -90,15 +107,20 @@ export const showcaseProjects: ShowcaseProject[] = [
   {
     id: 3,
     title: 'Football B2B',
-    description:
-      'A case study on B2B software for football academies: research, product thinking and design.',
+    description: {
+      en: 'Football academies, especially small ones, have little software that helps coaches on the pitch. I designed a tool to prepare sessions, run them and communicate with parents. It adapts to any screen, above all the smallest.',
+      es: 'Las escuelas de fútbol, sobre todo las pequeñas, tienen poco software que ayude a los entrenadores en el campo. Diseñé una herramienta para preparar las sesiones, dirigirlas y comunicarse con los padres. Se adapta a cualquier pantalla, sobre todo a las más pequeñas.',
+    },
     media: {
       video: '/proyectos/footballB2B/football.mp4',
       poster: '/proyectos/footballB2B/poster.png',
       width: 678,
       height: 480,
-      alt: 'Football B2B: player cards changing availability status',
-      note: 'Interface in Spanish',
+      alt: {
+        en: 'Football B2B: player cards changing availability status',
+        es: 'Football B2B: fichas de jugadores que cambian de estado',
+      },
+      note: { en: 'Interface in Spanish' },
       mobileFocus: '50% 50%',
     },
     link: {

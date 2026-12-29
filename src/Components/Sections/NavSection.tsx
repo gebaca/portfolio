@@ -1,15 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
+import { useStrings } from '../utils/i18n';
 
-interface NavItem {
-  label: string;
-  targetId: string;
-}
-
-const NAV_ITEMS: NavItem[] = [
-  { label: 'Projects', targetId: 'projects' },
-  { label: 'Experience', targetId: 'experience' },
-  { label: 'About', targetId: 'about' },
-];
+// Los id de las secciones, que son también las claves de sus textos
+const SECTIONS = ['projects', 'experience', 'about'] as const;
 
 const CONTACT = {
   github: 'https://github.com/gebaca',
@@ -52,7 +45,9 @@ function LinkedInIcon() {
 }
 
 export function NavList() {
-  const [activeId, setActiveId] = useState(NAV_ITEMS[0].targetId);
+  const [activeId, setActiveId] = useState<string>(SECTIONS[0]);
+
+  const t = useStrings();
 
   // La sección activa es la última cuyo inicio ha pasado el 40 % de la ventana
   useEffect(() => {
@@ -60,14 +55,14 @@ export function NavList() {
       const atEnd =
         window.innerHeight + window.scrollY >=
         document.documentElement.scrollHeight - 2;
-      let current = NAV_ITEMS[0].targetId;
-      for (const { targetId } of NAV_ITEMS) {
-        const top = document.getElementById(targetId)?.getBoundingClientRect().top;
+      let current: string = SECTIONS[0];
+      for (const id of SECTIONS) {
+        const top = document.getElementById(id)?.getBoundingClientRect().top;
         if (top !== undefined && top <= window.innerHeight * 0.4) {
-          current = targetId;
+          current = id;
         }
       }
-      setActiveId(atEnd ? NAV_ITEMS[NAV_ITEMS.length - 1].targetId : current);
+      setActiveId(atEnd ? SECTIONS[SECTIONS.length - 1] : current);
     };
     update();
     window.addEventListener('scroll', update, { passive: true });
@@ -75,16 +70,16 @@ export function NavList() {
   }, []);
 
   return (
-    <nav aria-label='In-page jump links'>
-      <ul className='mt-6 flex flex-wrap gap-x-6 lg:mt-12 lg:w-max lg:flex-col short:mt-5'>
-        {NAV_ITEMS.map((item) => (
-          <li key={item.targetId}>
+    <nav aria-label={t.nav}>
+      <ul className='mt-6 flex flex-wrap gap-x-5 lg:mt-12 lg:w-max lg:flex-col short:mt-5'>
+        {SECTIONS.map((id) => (
+          <li key={id}>
             <a
-              href={`#${item.targetId}`}
-              aria-current={activeId === item.targetId ? 'location' : undefined}
+              href={`#${id}`}
+              aria-current={activeId === id ? 'location' : undefined}
               className='flex min-h-11 items-center py-3 text-[19px] short:py-0 hover:text-highlight aria-[current]:font-semibold aria-[current]:text-highlight'
             >
-              {item.label}
+              {t[id]}
             </a>
           </li>
         ))}
@@ -95,6 +90,7 @@ export function NavList() {
 
 /** compact: en móvil cambia el teléfono y el correo por un solo enlace "Email". */
 export function ContactLinks({ compact = false }: { compact?: boolean }) {
+  const t = useStrings();
   const valueRefs = useRef<Record<string, HTMLAnchorElement | null>>({});
   const [copyState, setCopyState] = useState<CopyState>(null);
 
@@ -122,13 +118,13 @@ export function ContactLinks({ compact = false }: { compact?: boolean }) {
 
   return (
     <div className='flex flex-col items-start gap-2.5'>
-      <ul className='-ml-2.5 flex items-center gap-2' aria-label='Profiles and CV'>
+      <ul className='-ml-2.5 flex items-center gap-2' aria-label={t.profiles}>
         <li className='shrink-0 text-xs'>
           <a
             href={CONTACT.github}
             target='_blank'
             rel='noreferrer noopener'
-            aria-label='GitHub (opens in a new tab)'
+            aria-label={`GitHub (${t.newTab})`}
             title='GitHub'
             className='flex size-11 items-center justify-center hover:text-highlight'
           >
@@ -141,7 +137,7 @@ export function ContactLinks({ compact = false }: { compact?: boolean }) {
             href={CONTACT.linkedin}
             target='_blank'
             rel='noreferrer noopener'
-            aria-label='LinkedIn (opens in a new tab)'
+            aria-label={`LinkedIn (${t.newTab})`}
             title='LinkedIn'
             className='flex size-11 items-center justify-center hover:text-highlight'
           >
@@ -151,12 +147,12 @@ export function ContactLinks({ compact = false }: { compact?: boolean }) {
         </li>
         <li>
           <a
-            href='/docs/CV_GerardBC.pdf'
+            href={t.cvFile}
             target='_blank'
             rel='noopener noreferrer'
             className='flex min-h-11 items-center text-base underline hover:text-highlight'
           >
-            View CV (PDF)
+            {t.cv}
           </a>
         </li>
         {compact && (
@@ -165,7 +161,7 @@ export function ContactLinks({ compact = false }: { compact?: boolean }) {
               href={`mailto:${CONTACT.email}`}
               className='flex min-h-11 items-center text-base underline hover:text-highlight'
             >
-              Email
+              {t.email}
             </a>
           </li>
         )}
@@ -190,22 +186,22 @@ export function ContactLinks({ compact = false }: { compact?: boolean }) {
             <button
               type='button'
               onClick={() => handleCopy(row.value, row.field)}
-              aria-label={`Copy ${row.field}`}
+              aria-label={t.copyField[row.field]}
               className='min-h-11 min-w-11 cursor-pointer text-[15px] text-muted hover:text-highlight'
             >
               {copyState?.field !== row.field
-                ? 'copy'
+                ? t.copy
                 : copyState.ok
-                  ? 'copied'
-                  : 'press Ctrl+C'}
+                  ? t.copied
+                  : t.copyFailed}
             </button>
           </div>
         ))}
         <p role='status' className='sr-only'>
           {copyState
             ? copyState.ok
-              ? `${copyState.field} copied`
-              : `Could not copy. The ${copyState.field} is selected, press Ctrl+C`
+              ? t.copiedField[copyState.field]
+              : t.failedField[copyState.field]
             : ''}
         </p>
       </div>
