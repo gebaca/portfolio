@@ -11,7 +11,7 @@ function ScrollToTop() {
       document.getElementById(hash.slice(1))?.scrollIntoView();
       return;
     }
-    window.scrollTo(0, 0);
+    window.scrollTo({ top: 0, behavior: 'instant' });
   }, [pathname, hash]);
 
   return null;

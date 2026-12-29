@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 interface NavItem {
   label: string;
@@ -6,7 +6,7 @@ interface NavItem {
 }
 
 const NAV_ITEMS: NavItem[] = [
-  { label: 'Works', targetId: 'works' },
+  { label: 'Projects', targetId: 'projects' },
   { label: 'Experience', targetId: 'experience' },
   { label: 'About', targetId: 'about' },
 ];
@@ -74,25 +74,18 @@ export function NavList() {
     return () => window.removeEventListener('scroll', update);
   }, []);
 
-  const handleClick = (id: string) => {
-    document
-      .getElementById(id)
-      ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-  };
-
   return (
     <nav aria-label='In-page jump links'>
-      <ul className='mt-6 flex flex-wrap gap-x-6 lg:mt-12 lg:w-max lg:flex-col'>
+      <ul className='mt-6 flex flex-wrap gap-x-6 lg:mt-12 lg:w-max lg:flex-col short:mt-5'>
         {NAV_ITEMS.map((item) => (
           <li key={item.targetId}>
-            <button
-              type='button'
-              onClick={() => handleClick(item.targetId)}
+            <a
+              href={`#${item.targetId}`}
               aria-current={activeId === item.targetId ? 'location' : undefined}
-              className='flex min-h-11 cursor-pointer items-center py-3 text-[19px] hover:text-highlight aria-[current]:font-semibold aria-[current]:text-highlight'
+              className='flex min-h-11 items-center py-3 text-[19px] short:py-0 hover:text-highlight aria-[current]:font-semibold aria-[current]:text-highlight'
             >
               {item.label}
-            </button>
+            </a>
           </li>
         ))}
       </ul>
@@ -100,7 +93,9 @@ export function NavList() {
   );
 }
 
-export function ContactLinks() {
+/** compact: en móvil cambia el teléfono y el correo por un solo enlace "Email". */
+export function ContactLinks({ compact = false }: { compact?: boolean }) {
+  const valueRefs = useRef<Record<string, HTMLAnchorElement | null>>({});
   const [copyState, setCopyState] = useState<CopyState>(null);
 
   const handleCopy = async (value: string, field: 'phone' | 'email') => {
@@ -109,6 +104,9 @@ export function ContactLinks() {
       await navigator.clipboard.writeText(value);
     } catch {
       ok = false;
+      // Deja el texto seleccionado para que baste con Ctrl+C
+      const link = valueRefs.current[field];
+      if (link) window.getSelection()?.selectAllChildren(link);
     }
     const next = { field, ok };
     setCopyState(next);
@@ -161,12 +159,29 @@ export function ContactLinks() {
             View CV (PDF)
           </a>
         </li>
+        {compact && (
+          <li className='ml-2 lg:hidden'>
+            <a
+              href={`mailto:${CONTACT.email}`}
+              className='flex min-h-11 items-center text-base underline hover:text-highlight'
+            >
+              Email
+            </a>
+          </li>
+        )}
       </ul>
 
-      <div className='flex flex-col items-start text-base'>
+      <div
+        className={`flex-col items-start text-base ${
+          compact ? 'hidden lg:flex' : 'flex'
+        }`}
+      >
         {rows.map((row) => (
           <div key={row.field} className='flex items-center gap-2'>
             <a
+              ref={(node) => {
+                valueRefs.current[row.field] = node;
+              }}
               href={row.href}
               className='flex min-h-11 items-center hover:text-highlight'
             >
@@ -182,7 +197,7 @@ export function ContactLinks() {
                 ? 'copy'
                 : copyState.ok
                   ? 'copied'
-                  : 'copy failed, select the text'}
+                  : 'press Ctrl+C'}
             </button>
           </div>
         ))}
@@ -190,7 +205,7 @@ export function ContactLinks() {
           {copyState
             ? copyState.ok
               ? `${copyState.field} copied`
-              : `Could not copy ${copyState.field}`
+              : `Could not copy. The ${copyState.field} is selected, press Ctrl+C`
             : ''}
         </p>
       </div>

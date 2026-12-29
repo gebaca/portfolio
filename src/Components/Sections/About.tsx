@@ -5,11 +5,11 @@ export default function About() {
       data-focus
       data-fade
       aria-label='About me'
-      className='mb-16 scroll-mt-16 md:mb-24 lg:mb-36 lg:scroll-mt-24'
+      className='scroll-mt-16 lg:mb-36 lg:scroll-mt-24'
     >
       <h2 className='mb-8'>About</h2>
 
-      <div className='max-w-[68ch] space-y-4 leading-relaxed'>
+      <div className='max-w-[600px] space-y-4 leading-relaxed'>
         <p>
           When I encounter something I don&apos;t understand, I investigate it
           rather than work around it. I read documentation, explore different
@@ -33,9 +33,8 @@ export default function About() {
             animation and visual communication
           </strong>{' '}
           can make complex software easier to understand. I&apos;m looking for a
-          team where I can work closely with both design and engineering,
-          contribute to real products and learn from more experienced
-          developers.
+          team where I can work closely with both design and engineering
+          and contribute to real products.
         </p>
       </div>
     </section>

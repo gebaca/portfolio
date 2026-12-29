@@ -22,7 +22,8 @@ export function useFadeIn() {
           item.animate(
             [
               { opacity: 0, translate: still ? 'none' : '0 16px' },
-              { opacity: 1, translate: 'none' },
+              // Sin opacidad final: termina en la del CSS, que puede estar atenuada
+              { translate: 'none' },
             ],
             {
               duration: 700,

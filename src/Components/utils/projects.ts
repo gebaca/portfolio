@@ -12,17 +12,26 @@ export const linkLabels: Record<LinkKind, string> = {
   paper: 'Paper',
 };
 
-/** Proyecto destacado: tarjeta con una imagen o GIF y un enlace opcional. */
+/** Animación de un proyecto, con su imagen fija. */
+export interface ProjectMedia {
+  video: string;
+  poster: string; // se ve hasta que arranca el vídeo
+  width: number;
+  height: number;
+  alt: string;
+  note?: string; // aclaración visible junto a las tecnologías
+  mobileFocus?: string; // object-position: qué parte se ve en el recorte de móvil
+}
+
+/** Proyecto destacado: tarjeta con un vídeo y un enlace. */
 export interface ShowcaseProject {
   id: number;
   title: string;
   subtitle?: string;
   description: string;
   results?: string;
-  image: string; // imagen o GIF
-  imageAlt?: string; // si falta, la tarjeta usa "<título> preview"
-  poster?: string; // fotograma estático del GIF para prefers-reduced-motion
-  link?: ProjectLink;
+  media: ProjectMedia;
+  link: ProjectLink;
   stack?: string[];
 }
 
@@ -45,10 +54,14 @@ export const showcaseProjects: ShowcaseProject[] = [
       'Permission changes in complex software are easy to miss. I designed Threaded, a prototype that communicates them through motion and visual cues.',
     results:
       'Early test: 8 of 9 participants noticed the change in the standard interface, and 9 of 9 with Threaded.',
-    image: '/proyectos/threaded/Animation-new.gif',
-    poster: '/proyectos/threaded/poster.png',
-    imageAlt:
-      'Threaded prototype: a permission change communicated through motion and visual cues',
+    media: {
+      video: '/proyectos/threaded/threaded.mp4',
+      poster: '/proyectos/threaded/poster.png',
+      width: 1052,
+      height: 398,
+      alt: 'Threaded prototype: a permission change communicated through motion and visual cues',
+      mobileFocus: '0% 50%',
+    },
     link: {
       kind: 'paper',
       href: 'https://animation-as-comunication.vercel.app/',
@@ -59,8 +72,15 @@ export const showcaseProjects: ShowcaseProject[] = [
     title: 'Wealth Watcher',
     description:
       'A B2B wealth management dashboard, from case study to working prototype.',
-    image: '/proyectos/Wealthwatcher/wealthwatcher.gif',
-    poster: '/proyectos/Wealthwatcher/poster.png',
+    media: {
+      video: '/proyectos/Wealthwatcher/wealthwatcher.mp4',
+      poster: '/proyectos/Wealthwatcher/poster.png',
+      width: 1280,
+      height: 594,
+      alt: 'Wealth Watcher dashboard: portfolio totals, performance chart and asset distribution',
+      note: 'Interface in Spanish',
+      mobileFocus: '22% 50%',
+    },
     link: {
       kind: 'live',
       href: 'https://horizon-wealth-dashboard.vercel.app/',
@@ -72,8 +92,15 @@ export const showcaseProjects: ShowcaseProject[] = [
     title: 'Football B2B',
     description:
       'A case study on B2B software for football academies: research, product thinking and design.',
-    image: '/proyectos/footballB2B/football.gif',
-    poster: '/proyectos/footballB2B/poster.png',
+    media: {
+      video: '/proyectos/footballB2B/football.mp4',
+      poster: '/proyectos/footballB2B/poster.png',
+      width: 678,
+      height: 480,
+      alt: 'Football B2B: player cards changing availability status',
+      note: 'Interface in Spanish',
+      mobileFocus: '50% 50%',
+    },
     link: {
       kind: 'case-study',
       href: 'https://app.notion.com/p/SaaS-Football-Academy-3608d03cc89680f3a004ebd86ba23143',

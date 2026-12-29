@@ -1,5 +1,12 @@
 @import 'tailwindcss';
 
+/* Portátiles con la ventana baja: la columna fija tiene que caber entera */
+@custom-variant short {
+  @media (min-width: 1024px) and (max-height: 780px) {
+    @slot;
+  }
+}
+
 @theme {
   --font-display: 'Architects Daughter', cursive;
   --font-sans: 'Plus Jakarta Sans', system-ui, sans-serif;
@@ -19,6 +26,10 @@
     font-family: var(--font-sans);
     /* Evita que el navegador invente negritas falsas si falta el peso */
     font-synthesis: none;
+
+    @media (prefers-reduced-motion: no-preference) {
+      scroll-behavior: smooth;
+    }
   }
 
   body {
@@ -115,7 +126,8 @@ body::before {
   position: relative;
 }
 
-/* La luz de las ventanas llega hasta el bloque */
+/* La luz de las ventanas. En móvil pasa por detrás del texto, así que es muy
+   tenue; en escritorio se queda en el margen, entre el bloque y las casas */
 [data-focus]::before {
   content: '';
   position: absolute;
@@ -124,8 +136,8 @@ body::before {
   pointer-events: none;
   background: radial-gradient(
     60% 50% at 88% 50%,
-    rgb(232 176 84 / 0.26),
-    rgb(232 176 84 / 0.09) 55%,
+    rgb(232 176 84 / 0.1),
+    rgb(232 176 84 / 0.04) 55%,
     transparent 100%
   );
   opacity: 0;
@@ -133,13 +145,46 @@ body::before {
 }
 
 @media (min-width: 1024px) {
+  [data-focus] {
+    /* Los mismos números que .page-width */
+    --content: min(1184px, 100vw - 256px);
+    --gutter: max(128px, (100vw - 1184px) / 2);
+  }
+
+  /* Un resplandor por lado, siempre en el margen y nunca detrás del texto */
+  [data-focus]::before,
+  [data-focus]::after {
+    left: auto;
+    width: var(--gutter);
+    background: radial-gradient(
+      100% 50% at var(--from) 50%,
+      rgb(232 176 84 / 0.3),
+      rgb(232 176 84 / 0.12) 50%,
+      transparent 100%
+    );
+  }
+
   [data-focus]::before {
-    left: -420px;
-    right: calc(-1 * max(128px, (100vw - 1184px) / 2)); /* hasta el borde de la ventana */
+    --from: 100%;
+    right: calc(-1 * var(--gutter));
+  }
+
+  [data-focus]::after {
+    --from: 0%;
+    content: '';
+    position: absolute;
+    z-index: -1;
+    top: -160px;
+    bottom: -160px;
+    right: var(--content);
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.45s ease;
   }
 }
 
-[data-focus][data-active]::before {
+[data-focus][data-active]::before,
+[data-focus][data-active]::after {
   opacity: 1;
 }
 
@@ -157,10 +202,50 @@ body::before {
   filter: none;
 }
 
+/* Con el ratón o el teclado en un bloque (data-spotlight, ver useFocusBlock.ts),
+   el resto del contenido se atenúa. En táctil no: ahí siempre hay un bloque activo */
+[data-fade] {
+  transition: opacity 0.45s ease;
+}
+
+:root[data-spotlight] {
+  /* Se libran el bloque, el título de su sección y lo que tenga el foco */
+  [data-fade]:not(
+      [data-active],
+      section:has([data-active]) > h2,
+      :focus-visible,
+      :has(:focus-visible)
+    ) {
+    opacity: 0.6;
+  }
+
+  /* La opacidad ya las atenúa: sin oscurecerlas dos veces */
+  [data-fade]:not([data-active]) .shot {
+    filter: brightness(0.8);
+  }
+
+  [data-active] .block-title {
+    color: var(--color-highlight);
+  }
+}
+
+/* Herramientas: en gris, y con su color solo en el bloque activo */
+.tool {
+  transition: color 0.45s ease;
+}
+
+[data-active] .tool,
+tr:hover .tool {
+  color: var(--tool);
+}
+
 @media (prefers-reduced-motion: reduce) {
   .house .light,
   .shot,
-  [data-focus]::before {
+  [data-fade],
+  .tool,
+  [data-focus]::before,
+  [data-focus]::after {
     transition: none;
   }
 }

@@ -6,7 +6,7 @@ interface ExperienceItem {
   period: string;
   description: string[];
   technologies: string[];
-  href?: string;
+  letter?: string; // carta de recomendación (PDF)
 }
 
 const experiences: ExperienceItem[] = [
@@ -14,7 +14,7 @@ const experiences: ExperienceItem[] = [
     company: 'Mutua Madrileña',
     role: 'Frontend Developer / UX/UI Design',
     period: 'Jan – Apr 2026',
-    href: '/docs/mutua.pdf',
+    letter: '/docs/mutua.pdf',
     description: [
       'Designed and implemented frontend interfaces for a web application that streamlines asset management for clients and the company.',
       'Worked with the technology team to integrate it into existing corporate workflows, using Jira and Confluence.',
@@ -49,81 +49,50 @@ export default function Experience() {
       <h2 data-fade className='mb-8'>Experience</h2>
 
       <div className='space-y-14'>
-        {experiences.map((experience) => {
-          const isClickable = Boolean(experience.href);
+        {experiences.map((experience) => (
+          <article
+            key={experience.company}
+            data-focus
+            data-fade
+            className='grid grid-cols-1 gap-2 sm:grid-cols-[140px_1fr] sm:gap-6 lg:grid-cols-1 lg:gap-2 xl:grid-cols-[140px_1fr] xl:gap-6'
+          >
+            <p className='pt-px text-[15px] text-muted'>{experience.period}</p>
 
-          return (
-            <article
-              key={experience.company}
-              data-focus
-              data-fade
-              className={`group grid grid-cols-1 gap-2 sm:grid-cols-[140px_1fr] sm:gap-6 ${
-                isClickable ? 'cursor-pointer' : ''
-              }`}
-            >
-              {/* Date */}
-              <p className='pt-px text-[15px] text-muted'>
-                {experience.period}
+            <div>
+              <h3 className='block-title'>{experience.company}</h3>
+              <p className='text-[15px] text-muted'>{experience.role}</p>
+
+              <ul className='mt-3 max-w-[600px] space-y-2'>
+                {experience.description.map((item) => (
+                  <li key={item}>{item}</li>
+                ))}
+              </ul>
+
+              <p className='mt-3 text-[15px] text-muted'>
+                <span className='sr-only'>Skills: </span>
+                <StackList items={experience.technologies} />
               </p>
 
-              {/* Experience details */}
-              <div>
-                <h3>
-                  {experience.href ? (
-                    <a
-                      href={experience.href}
-                      target='_blank'
-                      rel='noopener noreferrer'
-                      aria-label={`${experience.role}, ${experience.company}: Letter of recommendation (PDF, opens in a new tab)`}
-                      className='underline group-hover:text-highlight'
-                    >
-                      {/* Cubre toda la tarjeta <article> (con relative) para que cualquier clic abra el PDF */}
-                      <span
-                        aria-hidden='true'
-                        className='absolute -inset-x-4 -inset-y-3 z-0 sm:-inset-x-6 sm:-inset-y-4'
-                      />
-                      <span className='relative z-10'>
-                        {experience.role}
-                        {', '}
-                        {experience.company}
-                      </span>
-                    </a>
-                  ) : (
-                    <span>
-                      {experience.role}
-                      {', '}
-                      {experience.company}
-                    </span>
-                  )}
-                </h3>
-                {experience.href && (
-                  <p aria-hidden='true' className='mt-1 text-[15px] text-muted'>
-                    Recommendation letter (PDF)
-                  </p>
-                )}
-
-                <ul className='relative z-10 mt-3 space-y-2 pointer-events-none'>
-                  {experience.description.map((item, index) => (
-                    <li key={index}>{item}</li>
-                  ))}
-                </ul>
-
-                {/* Technologies */}
-                <p className='relative z-10 mt-3 text-[15px] text-muted'>
-                  <span className='sr-only'>Skills: </span>
-                  <StackList items={experience.technologies} />
-                </p>
-              </div>
-            </article>
-          );
-        })}
+              {experience.letter && (
+                <a
+                  href={experience.letter}
+                  target='_blank'
+                  rel='noopener noreferrer'
+                  className='mt-1 inline-flex min-h-11 items-center font-semibold underline hover:text-highlight'
+                >
+                  Read recommendation letter (PDF)
+                </a>
+              )}
+            </div>
+          </article>
+        ))}
       </div>
       <a
         data-fade
         href='/docs/CV_GerardBC.pdf'
         target='_blank'
         rel='noopener noreferrer'
-        className='mt-12 inline-block font-semibold underline hover:text-highlight'
+        className='mt-9 inline-flex min-h-11 items-center font-semibold underline hover:text-highlight'
       >
         View CV (PDF)
       </a>

@@ -14,13 +14,13 @@ export default function Archive() {
     <main className='page-width min-h-screen py-16 md:py-22'>
       <Link
         data-fade
-        to='/#works'
-        className='text-base underline hover:text-highlight'
+        to='/#projects'
+        className='inline-flex min-h-11 items-center text-base underline hover:text-highlight'
       >
         Back
       </Link>
 
-      <h1 data-fade className='mt-8'>All Projects</h1>
+      <h1 data-fade className='mt-8'>All projects</h1>
 
       <table className='mt-12 w-full border-collapse text-left'>
         <thead>

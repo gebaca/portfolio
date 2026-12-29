@@ -28,15 +28,21 @@ export default function HouseStrip({ side }: { side: StripSide }) {
   const [viewportWidth, setViewportWidth] = useState(
     () => document.documentElement.clientWidth
   );
+  const [viewportHeight, setViewportHeight] = useState(
+    () => window.innerHeight
+  );
 
   useEffect(() => {
-    const update = () => setViewportWidth(document.documentElement.clientWidth);
+    const update = () => {
+      setViewportWidth(document.documentElement.clientWidth);
+      setViewportHeight(window.innerHeight);
+    };
     window.addEventListener('resize', update);
     return () => window.removeEventListener('resize', update);
   }, []);
 
   const pieces = useMemo(() => buildPieces(side), [side]);
-  const factor = getViewportFactor(viewportWidth);
+  const factor = getViewportFactor(viewportWidth, viewportHeight);
   const scale = BASE_SCALE * factor;
   const width = Math.round(IMAGE_WIDTH * scale);
   // Incluso cuando sale del todo, una casa no llega a tocar el texto

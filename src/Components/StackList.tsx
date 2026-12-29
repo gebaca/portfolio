@@ -1,7 +1,8 @@
 import { Fragment } from 'react';
+import type { CSSProperties } from 'react';
 
 // Color de cada herramienta, aclarado cuando hace falta para leerse sobre el azul noche.
-// Lo que no está aquí (p. ej. "UX/UI Design") se queda con el color del texto.
+// Solo se ve en el bloque activo (.tool en index.css). Lo que no está aquí (p. ej. "UX/UI Design") se queda con el color del texto.
 const TOOL_COLORS: Record<string, string> = {
   react: '#61dafb',
   typescript: '#6ea8ee',
@@ -26,7 +27,10 @@ export default function StackList({ items }: { items: string[] }) {
       <Fragment key={item}>
         {index > 0 && ', '}
         {color ? (
-          <span className='font-semibold whitespace-nowrap' style={{ color }}>
+          <span
+            className='tool font-medium whitespace-nowrap'
+            style={{ '--tool': color } as CSSProperties}
+          >
             {item}
           </span>
         ) : (
