@@ -145,46 +145,19 @@ body::before {
 }
 
 @media (min-width: 1024px) {
-  [data-focus] {
-    /* Los mismos números que .page-width */
-    --content: min(1184px, 100vw - 256px);
-    --gutter: max(128px, (100vw - 1184px) / 2);
-  }
-
-  /* Un resplandor por lado, siempre en el margen y nunca detrás del texto */
-  [data-focus]::before,
-  [data-focus]::after {
-    left: auto;
-    width: var(--gutter);
+  [data-focus]::before {
+    left: 100%; /* solo en el margen derecho, nunca por detrás del texto */
+    right: calc(-1 * max(128px, (100vw - 1184px) / 2)); /* hasta el borde de la ventana */
     background: radial-gradient(
-      100% 50% at var(--from) 50%,
+      100% 50% at 100% 50%,
       rgb(232 176 84 / 0.3),
       rgb(232 176 84 / 0.12) 50%,
       transparent 100%
     );
   }
-
-  [data-focus]::before {
-    --from: 100%;
-    right: calc(-1 * var(--gutter));
-  }
-
-  [data-focus]::after {
-    --from: 0%;
-    content: '';
-    position: absolute;
-    z-index: -1;
-    top: -160px;
-    bottom: -160px;
-    right: var(--content);
-    pointer-events: none;
-    opacity: 0;
-    transition: opacity 0.45s ease;
-  }
 }
 
-[data-focus][data-active]::before,
-[data-focus][data-active]::after {
+[data-focus][data-active]::before {
   opacity: 1;
 }
 
@@ -244,8 +217,7 @@ tr:hover .tool {
   .shot,
   [data-fade],
   .tool,
-  [data-focus]::before,
-  [data-focus]::after {
+  [data-focus]::before {
     transition: none;
   }
 }
