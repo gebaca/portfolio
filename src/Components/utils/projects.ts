@@ -4,7 +4,7 @@ export type LinkKind = 'live' | 'case-study' | 'paper';
 
 export interface ProjectLink {
   kind: LinkKind;
-  href: string;
+  href: string | Localized; // Localized si cada idioma tiene su página
 }
 
 // Texto visible de cada tipo de enlace
@@ -14,18 +14,30 @@ export const linkLabels: Record<LinkKind, Localized> = {
   paper: { en: 'Paper', es: 'Artículo' },
 };
 
-/** Animación de un proyecto, con su imagen fija. */
-export interface ProjectMedia {
-  video: string;
-  poster: string; // se ve hasta que arranca el vídeo
+interface BaseMedia {
   width: number;
   height: number;
   alt: Localized;
   note?: Partial<Localized>; // aclaración visible junto a las tecnologías
+}
+
+/** Animación de un proyecto, con su imagen fija. */
+export interface VideoMedia extends BaseMedia {
+  kind: 'video';
+  video: string;
+  poster: string; // se ve hasta que arranca el vídeo
   mobileFocus?: string; // object-position: qué parte se ve en el recorte de móvil
 }
 
-/** Proyecto destacado: tarjeta con un vídeo y un enlace. */
+/** Imagen fija, una por idioma. Se ve entera también en móvil. */
+export interface ImageMedia extends BaseMedia {
+  kind: 'image';
+  image: Localized;
+}
+
+export type ProjectMedia = VideoMedia | ImageMedia;
+
+/** Proyecto destacado: tarjeta con un vídeo o una imagen y un enlace. */
 export interface ShowcaseProject {
   id: number;
   title: string;
@@ -64,6 +76,7 @@ export const showcaseProjects: ShowcaseProject[] = [
       es: 'Lo que aprendí: la animación ayuda tanto a usuarios nuevos como habituales a adaptarse al software. En una primera prueba, 9 de 9 participantes notaron el cambio con Threaded, y 8 de 9 sin él.',
     },
     media: {
+      kind: 'video',
       video: '/proyectos/threaded/threaded.mp4',
       poster: '/proyectos/threaded/poster.png',
       width: 1052,
@@ -81,53 +94,76 @@ export const showcaseProjects: ShowcaseProject[] = [
   },
   {
     id: 2,
-    title: 'Wealth Watcher',
+    title: 'Football B2B',
+    subtitle: {
+      en: '“Dani should be there”',
+      es: '«Dani tendría que estar ahí»',
+    },
     description: {
-      en: 'A B2B wealth management dashboard, from case study to working prototype.',
-      es: 'Un panel B2B de gestión de patrimonios, del caso de estudio al prototipo funcional.',
+      en: 'A parent’s phone says their child is absent from training. The parent expected them to be there. I designed a football academy app for the moment a record and a person disagree.',
+      es: 'El móvil de una familia dice que Dani no está en el entrenamiento. La familia contaba con que sí. Diseñé una app para academias de fútbol pensada para el momento en que un registro y una persona no coinciden.',
+    },
+    results: {
+      en: 'A working front-end demo of attendance and parent messages, with made-up data. Not yet tested with coaches or parents.',
+      es: 'Una demo funcional del frontend con la asistencia y los mensajes a las familias, con datos inventados. Aún no la han probado entrenadores ni familias.',
     },
     media: {
-      video: '/proyectos/Wealthwatcher/wealthwatcher.mp4',
-      poster: '/proyectos/Wealthwatcher/poster.png',
-      width: 1280,
-      height: 594,
+      kind: 'image',
+      image: {
+        en: '/proyectos/footballB2B/dani-en.png',
+        es: '/proyectos/footballB2B/dani-es.png',
+      },
+      width: 1200,
+      height: 630,
       alt: {
-        en: 'Wealth Watcher dashboard: portfolio totals, performance chart and asset distribution',
-        es: 'Panel de Wealth Watcher: totales de la cartera, gráfico de rendimiento y distribución de activos',
+        en: '“Dani should be there”, beside a parent’s phone and a coach’s phone',
+        es: '«Dani tendría que estar ahí», junto al móvil de la familia y el del entrenador',
+      },
+      note: { es: 'Capturas en inglés' },
+    },
+    link: {
+      kind: 'case-study',
+      href: {
+        en: 'https://futbol-tau-blue.vercel.app/case-study/',
+        es: 'https://futbol-tau-blue.vercel.app/case-study/es/',
+      },
+    },
+    stack: ['React', 'TypeScript', 'Tailwind CSS'],
+  },
+  {
+    id: 3,
+    title: 'Horizon',
+    subtitle: {
+      en: 'Private banking on one timeline',
+      es: 'Banca privada en una línea temporal',
+    },
+    description: {
+      en: 'In a client meeting, a private banker has to explain how the portfolio got here and where it could go. I designed Horizon around one timeline: drag it from three years ago to five years ahead, and every figure follows.',
+      es: 'En una reunión, un banquero privado tiene que explicar cómo ha llegado la cartera hasta aquí y hacia dónde puede ir. Diseñé Horizon en torno a una sola línea temporal: al arrastrarla, desde hace tres años hasta dentro de cinco, todas las cifras cambian con ella.',
+    },
+    results: {
+      en: 'A working concept demo with fictional clients and figures. Future values are simulated and shown as a range, not a promise.',
+      es: 'Una demo conceptual funcional, con clientes y cifras ficticios. Los valores futuros son simulados y se muestran como un rango, no como una promesa.',
+    },
+    media: {
+      kind: 'image',
+      image: {
+        en: '/proyectos/Wealthwatcher/horizon.png',
+        es: '/proyectos/Wealthwatcher/horizon.png',
+      },
+      width: 2366,
+      height: 1242,
+      alt: {
+        en: 'Horizon: a client’s total wealth above a timeline with its history, today and a projected range',
+        es: 'Horizon: el patrimonio de un cliente sobre una línea temporal con su historia, el día de hoy y un rango de proyección',
       },
       note: { en: 'Interface in Spanish' },
-      mobileFocus: '22% 50%',
     },
     link: {
       kind: 'live',
       href: 'https://horizon-wealth-dashboard.vercel.app/',
     },
     stack: ['React', 'TypeScript', 'GSAP', 'Tailwind CSS'],
-  },
-  {
-    id: 3,
-    title: 'Football B2B',
-    description: {
-      en: 'Football academies, especially small ones, have little software that helps coaches on the pitch. I designed a tool to prepare sessions, run them and communicate with parents. It adapts to any screen, above all the smallest.',
-      es: 'Las escuelas de fútbol, sobre todo las pequeñas, tienen poco software que ayude a los entrenadores en el campo. Diseñé una herramienta para preparar las sesiones, dirigirlas y comunicarse con los padres. Se adapta a cualquier pantalla, sobre todo a las más pequeñas.',
-    },
-    media: {
-      video: '/proyectos/footballB2B/football.mp4',
-      poster: '/proyectos/footballB2B/poster.png',
-      width: 678,
-      height: 480,
-      alt: {
-        en: 'Football B2B: player cards changing availability status',
-        es: 'Football B2B: fichas de jugadores que cambian de estado',
-      },
-      note: { en: 'Interface in Spanish' },
-      mobileFocus: '50% 50%',
-    },
-    link: {
-      kind: 'case-study',
-      href: 'https://app.notion.com/p/SaaS-Football-Academy-3608d03cc89680f3a004ebd86ba23143',
-    },
-    stack: ['React', 'TypeScript', 'GSAP', 'Tailwind CSS', 'Figma'],
   },
 ];
 

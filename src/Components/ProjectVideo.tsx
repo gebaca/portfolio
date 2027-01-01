@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { useStrings } from './utils/i18n';
-import type { ProjectMedia } from './utils/projects';
+import type { VideoMedia } from './utils/projects';
 
 /**
  * Vídeo mudo en bucle con botón de pausa. No descarga nada hasta que se acerca
@@ -10,7 +10,7 @@ export default function ProjectVideo({
   media,
   label,
 }: {
-  media: ProjectMedia;
+  media: VideoMedia;
   label: string;
 }) {
   const t = useStrings();

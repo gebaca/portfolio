@@ -8,11 +8,13 @@ import StackList from '../StackList';
 function ProjectCard({ project }: { project: ShowcaseProject }) {
   const t = useStrings();
   const lang = useLang();
-  const linkLabel = linkLabels[project.link.kind][lang];
-  const note = project.media.note?.[lang];
+  const { media, link } = project;
+  const linkLabel = linkLabels[link.kind][lang];
+  const href = typeof link.href === 'string' ? link.href : link.href[lang];
+  const note = media.note?.[lang];
   // El enlace del título es el principal; estos repiten destino solo para el ratón
   const mouseLink = {
-    href: project.link.href,
+    href,
     target: '_blank',
     rel: 'noopener noreferrer',
     'aria-hidden': true,
@@ -23,7 +25,7 @@ function ProjectCard({ project }: { project: ShowcaseProject }) {
     <article data-focus data-fade className='py-6'>
       <h3 className='text-[22px] leading-snug'>
         <a
-          href={project.link.href}
+          href={href}
           target='_blank'
           rel='noopener noreferrer'
           aria-label={`${linkLabel}: ${project.title} (${t.newTab})`}
@@ -45,7 +47,18 @@ function ProjectCard({ project }: { project: ShowcaseProject }) {
       )}
 
       <div className='relative mt-5'>
-        <ProjectVideo media={project.media} label={project.media.alt[lang]} />
+        {media.kind === 'video' ? (
+          <ProjectVideo media={media} label={media.alt[lang]} />
+        ) : (
+          <img
+            src={media.image[lang]}
+            width={media.width}
+            height={media.height}
+            alt={media.alt[lang]}
+            loading='lazy'
+            className='shot h-auto w-full'
+          />
+        )}
         <a {...mouseLink} className='absolute inset-0 z-10' />
       </div>
 
