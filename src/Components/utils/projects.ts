@@ -62,35 +62,38 @@ export interface ArchivedProject {
 export const showcaseProjects: ShowcaseProject[] = [
   {
     id: 1,
-    title: 'Threaded',
+    title: 'Did you catch that?',
     subtitle: {
-      en: 'Animation for communication',
-      es: 'Animación para comunicar',
+      en: 'Making important changes noticeable',
+      es: 'Cómo hacer visibles los cambios importantes',
     },
     description: {
-      en: 'Permission changes in complex software are easy to miss. I designed Threaded, a prototype that communicates them through motion and visual cues.',
-      es: 'En el software complejo es fácil pasar por alto un cambio de permisos. Diseñé Threaded, un prototipo que los comunica con movimiento y señales visuales.',
+      en: 'In an access table, a missed change can mean someone holds admin rights that nobody reviewed. I designed Trace, a prototype that signals the change with motion and a marker that stays.',
+      es: 'En una tabla de accesos, no ver un cambio puede significar que alguien tiene permisos de administrador que nadie ha revisado. Diseñé Trace, un prototipo que señala el cambio con movimiento y una marca que permanece.',
     },
     results: {
-      en: 'What I learned: animation helps both new and existing users adapt to software. In an early test, 9 of 9 participants noticed the change with Threaded, and 8 of 9 without it.',
-      es: 'Lo que aprendí: la animación ayuda tanto a usuarios nuevos como habituales a adaptarse al software. En una primera prueba, 9 de 9 participantes notaron el cambio con Threaded, y 8 de 9 sin él.',
+      en: 'In a pilot with nine people, 9 of 9 noticed the change with Trace, and 8 of 9 with a standard table. That fits my suspicion that standard tables do too little, but the sample is too small to prove it.',
+      es: 'En una prueba piloto con nueve personas, 9 de 9 notaron el cambio con Trace, y 8 de 9 con una tabla estándar. Encaja con mi sospecha de que las tablas estándar se quedan cortas, pero la muestra es demasiado pequeña para demostrarlo.',
     },
     media: {
-      kind: 'video',
-      video: '/proyectos/threaded/threaded.mp4',
-      poster: '/proyectos/threaded/poster.png',
-      width: 1052,
-      height: 398,
-      alt: {
-        en: 'Threaded prototype: a permission change communicated through motion and visual cues',
-        es: 'Prototipo de Threaded: un cambio de permisos comunicado con movimiento y señales visuales',
+      kind: 'image',
+      image: {
+        en: '/proyectos/threaded/did-you-catch-that.png',
+        es: '/proyectos/threaded/did-you-catch-that.png',
       },
-      mobileFocus: '0% 50%',
+      width: 1200,
+      height: 630,
+      alt: {
+        en: '“Did you catch that?”, below a table where one row stands out in burgundy and the others fade',
+        es: '«Did you catch that?», bajo una tabla en la que una fila destaca en granate y las demás se desvanecen',
+      },
+      note: { es: 'En inglés' },
     },
     link: {
-      kind: 'paper',
+      kind: 'case-study',
       href: 'https://animation-as-comunication.vercel.app/',
     },
+    stack: ['React', 'TypeScript', 'GSAP', 'Tailwind CSS'],
   },
   {
     id: 2,
